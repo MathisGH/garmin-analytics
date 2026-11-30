@@ -1,9 +1,9 @@
 """
 run_pipeline.py -- daily update of the Garmin project.
 
-Goal: chain the three update steps (extract new Garmin days, refresh the
-anomaly scores, refresh the sleep analysis) so a scheduler can run them
-unattended.
+Goal: chain the update steps (extract new Garmin days, extract new activities,
+refresh the anomaly scores, refresh the sleep analysis) so a scheduler can run
+them unattended.
 
 How: each step runs as its own process (the same commands I used by hand),
 in order, from the project root. Output goes to logs/pipeline.log. The
@@ -25,6 +25,7 @@ LOG_PATH = PROJECT_ROOT / "logs" / "pipeline.log"
 # step uses the same environment
 STEPS = [
     ("extract", [sys.executable, "backfill.py"]),
+    ("activities", [sys.executable, "update_activities.py"]),
     ("anomaly scores", [sys.executable, "-m", "src.anomaly.update_scores"]),
     ("sleep analysis", [sys.executable, "-m", "src.sleep.update_sleep"]),
 ]

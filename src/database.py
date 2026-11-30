@@ -2,13 +2,14 @@
 database.py -- SQLite schema and storage helpers.
 
 Goal: centralize all direct database access so no other script writes raw
-SQL of its own; defines the two tables (daily_summary, timeseries_data)
-and some helper functions.
+SQL of its own; defines the three tables (daily_summary, timeseries_data,
+activities) and some helper functions.
 
 How: using sqlite3. Each helper opens and closes its own
 connection; metric name constants avoid typos across files.
 """
 
+import json
 import os
 import sqlite3
 
@@ -21,6 +22,73 @@ METRIC_BODY_BATTERY = "body_battery"
 METRIC_RESPIRATION = "respiration"
 METRIC_SLEEP_MOVEMENT = "sleep_movement"
 METRIC_SLEEP_STAGE = "sleep_stage"
+
+# One row per Garmin activity (workout). This list is the single source of truth for the
+# table: both the CREATE TABLE statement and the upsert statement are generated from it,
+# so they can never drift apart. Units are part of the column names:
+# m = meters, s = seconds, mps = meters per second, spm = steps per minute, c = Celsius.
+ACTIVITY_COLUMNS = [
+    # Identity and timing
+    ("activity_id", "INTEGER PRIMARY KEY"),  # Garmin's activityId
+    ("activity_name", "TEXT"),
+    ("activity_type", "TEXT NOT NULL"),  # Garmin typeKey: running, cycling, swimming...
+    ("start_time_local", "TEXT NOT NULL"),  # 'YYYY-MM-DD HH:MM:SS' in the watch's local time
+    ("start_date", "TEXT NOT NULL"),  # 'YYYY-MM-DD', same format as daily_summary.date (join key)
+    # Volume
+    ("distance_m", "REAL"),
+    ("duration_s", "REAL"),  # timer time (pauses excluded)
+    ("elapsed_duration_s", "REAL"),  # wall-clock time (pauses included)
+    ("calories", "REAL"),
+    # Terrain and speed
+    ("elevation_gain_m", "REAL"),
+    ("elevation_loss_m", "REAL"),
+    ("min_elevation_m", "REAL"),
+    ("max_elevation_m", "REAL"),
+    ("avg_speed_mps", "REAL"),
+    ("max_speed_mps", "REAL"),
+    # Heart rate (time in zones is only available from late 2024 on)
+    ("avg_hr", "INTEGER"),
+    ("max_hr", "INTEGER"),
+    ("hr_zone_1_s", "REAL"),
+    ("hr_zone_2_s", "REAL"),
+    ("hr_zone_3_s", "REAL"),
+    ("hr_zone_4_s", "REAL"),
+    ("hr_zone_5_s", "REAL"),
+    # Running form
+    ("avg_run_cadence_spm", "REAL"),
+    ("max_run_cadence_spm", "REAL"),
+    ("steps", "INTEGER"),
+    ("avg_stride_length_cm", "REAL"),
+    # Training load and effect
+    ("training_load", "REAL"),
+    ("aerobic_training_effect", "REAL"),
+    ("anaerobic_training_effect", "REAL"),
+    ("training_effect_label", "TEXT"),
+    ("vo2max", "REAL"),
+    ("intensity_minutes_moderate", "INTEGER"),
+    ("intensity_minutes_vigorous", "INTEGER"),
+    # Weather
+    ("min_temperature_c", "REAL"),
+    ("max_temperature_c", "REAL"),
+    # Swimming (kept for later, mostly empty for other sports)
+    ("avg_swim_cadence_spm", "REAL"),
+    ("avg_swolf", "REAL"),
+    ("active_lengths", "INTEGER"),
+    ("pool_length_cm", "REAL"),
+    ("strokes", "INTEGER"),
+    ("avg_strokes", "REAL"),
+]
+ACTIVITY_FIELDS = [name for name, _ in ACTIVITY_COLUMNS]
+
+# Upsert = "insert, or if this activity_id already exists, overwrite the row with the new values".
+# `excluded` is SQLite's name for the row we tried to insert. updated_at is set by the database itself.
+_ACTIVITY_WRITTEN_COLUMNS = ACTIVITY_FIELDS + ["raw_json", "updated_at"]
+_UPSERT_ACTIVITY_SQL = (
+    f"INSERT INTO activities ({', '.join(_ACTIVITY_WRITTEN_COLUMNS)}) "
+    f"VALUES ({', '.join(['?'] * (len(ACTIVITY_FIELDS) + 1))}, datetime('now')) "
+    "ON CONFLICT(activity_id) DO UPDATE SET "
+    + ", ".join(f"{col} = excluded.{col}" for col in _ACTIVITY_WRITTEN_COLUMNS if col != "activity_id")
+)
 
 
 def create_schema(db_path):
@@ -73,6 +141,18 @@ def create_schema(db_path):
             UNIQUE(date, metric, timestamp)
         )
     """)
+
+    # Columns come from ACTIVITY_COLUMNS; raw_json keeps the full
+    # API response so we can add a column later without calling Garmin again.
+    activity_columns_sql = ",\n            ".join(f"{name} {sql_type}" for name, sql_type in ACTIVITY_COLUMNS)
+    cursor.execute(f"""
+        CREATE TABLE IF NOT EXISTS activities (
+            {activity_columns_sql},
+            raw_json TEXT,
+            updated_at TEXT
+        )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_activities_start_date ON activities(start_date)")
 
     connection.commit()
     connection.close()
@@ -128,7 +208,54 @@ def is_day_already_extracted(db_path, day_date):
     """Check if day_date has already been extracted to avoid duplication"""
     connection = sqlite3.connect(db_path)
     cursor = connection.cursor()
-    cursor.execute("SELECT extracted FROM daily_summary WHERE date = ?", (day_date,))    
+    cursor.execute("SELECT extracted FROM daily_summary WHERE date = ?", (day_date,))
     result = cursor.fetchone()
     connection.close()
     return result is not None and result[0] == 1
+
+
+def upsert_activities(db_path, records):
+    """Insert or update activities. `records` is a list of (fields, raw_activity) pairs:
+    - fields: dict {column_name: value}, keys must be in ACTIVITY_FIELDS (missing keys become NULL)
+    - raw_activity: the untouched dict returned by Garmin, stored as JSON in raw_json
+    The whole row is overwritten when the activity already exists, because Garmin may
+    recompute fields (training load, VO2max) or the user may rename the activity.
+    All rows are written in one transaction: either everything is saved or nothing is.
+    Returns the number of rows written.
+    """
+    rows = []
+    for fields, raw_activity in records:
+        unknown = set(fields) - set(ACTIVITY_FIELDS)
+        if unknown:  # catches typos in the Garmin -> column mapping instead of silently dropping data
+            raise ValueError(f"Unknown activity column(s): {sorted(unknown)}")
+        rows.append([fields.get(name) for name in ACTIVITY_FIELDS] + [json.dumps(raw_activity)])
+    if not rows:
+        return 0
+
+    connection = sqlite3.connect(db_path)
+    try:
+        connection.executemany(_UPSERT_ACTIVITY_SQL, rows)
+        connection.commit()
+    finally:
+        connection.close()
+    return len(rows)
+
+
+def get_last_activity_date(db_path):
+    """Return the most recent start_date ('YYYY-MM-DD') in the activities table, or None if empty"""
+    connection = sqlite3.connect(db_path)
+    cursor = connection.cursor()
+    cursor.execute("SELECT MAX(start_date) FROM activities")
+    result = cursor.fetchone()
+    connection.close()
+    return result[0]
+
+
+def count_activities(db_path):
+    """Return the number of rows in the activities table"""
+    connection = sqlite3.connect(db_path)
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM activities")
+    result = cursor.fetchone()
+    connection.close()
+    return result[0]
