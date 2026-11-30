@@ -12,6 +12,7 @@ and upserts them.
 """
 
 from datetime import date, timedelta
+
 import pandas as pd
 
 from src.database import (
@@ -21,12 +22,12 @@ from src.database import (
     METRIC_SLEEP_MOVEMENT,
     METRIC_SLEEP_STAGE,
     METRIC_STRESS,
+    count_activities,
     ensure_daily_row,
+    get_last_activity_date,
     insert_timeseries,
     update_daily_summary,
     upsert_activities,
-    get_last_activity_date,
-    count_activities
 )
 
 # Activities of these Garmin types are not stored (not useful for training analysis)

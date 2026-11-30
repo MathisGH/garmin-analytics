@@ -9,8 +9,9 @@ Note: For max_aerobic_training_effect and max_anaerobic_training_effect, a NaN v
     value for these features; a 0 means this day was a rest day (no activity)
 """
 
-import pandas as pd
 import sqlite3
+
+import pandas as pd
 
 
 def build_daily_training(db_path):
