@@ -26,6 +26,7 @@ LOG_PATH = PROJECT_ROOT / "logs" / "pipeline.log"
 STEPS = [
     ("extract", [sys.executable, "backfill.py"]),
     ("activities", [sys.executable, "update_activities.py"]),
+    ("training", [sys.executable, "-m", "src.training.update_training"]),
     ("anomaly scores", [sys.executable, "-m", "src.anomaly.update_scores"]),
     ("sleep analysis", [sys.executable, "-m", "src.sleep.update_sleep"]),
 ]

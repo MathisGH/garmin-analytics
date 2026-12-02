@@ -1,13 +1,14 @@
 """
 api.py -- API serving the anomaly scores and the sleep analysis of the Garmin web app.
 
-Goal: let the frontend explore anomaly scores per day and sleep nights (scores,
+Goal: let the frontend explore anomaly scores and training (activities) per day and sleep nights (scores,
 explanations, model comparison) without computing anything at request time.
 
-How: FastAPI app. The data is precomputed offline (scores_precomputed.json and
-sleep_precomputed.json stored in AWS S3) and read ONCE at import time: from S3
-when running on AWS Lambda, from the local data/ folder when GARMIN_LOCAL=1
-(local development). On Lambda, the files are therefore only re-read on a cold start.
+How: FastAPI app. The data is precomputed offline (scores_precomputed.json, 
+sleep_precomputed.json and training_precomputed.json stored in AWS S3) and
+read ONCE at import time: from S3 when running on AWS Lambda, from the
+local data/ folder when GARMIN_LOCAL=1 (local development). On Lambda,
+the files are therefore only re-read on a cold start.
 
 Launching locally (PowerShell): $env:GARMIN_LOCAL="1"; uvicorn src.api:app --reload
 """
@@ -33,6 +34,7 @@ app.add_middleware(
 S3_BUCKET = "garmin-anomaly-mathisdurand-2026"
 ANOMALY_KEY = "scores_precomputed.json"
 SLEEP_KEY = "sleep_precomputed.json"
+TRAINING_KEY = "training_precomputed.json"
 USE_LOCAL = os.environ.get("GARMIN_LOCAL") == "1"
 
 
@@ -50,6 +52,8 @@ def load_json(key: str) -> dict:
 data = load_json(ANOMALY_KEY)
 sleep_data = load_json(SLEEP_KEY)
 sleep_nights = {night["date"]: night for night in sleep_data["nights"]}  # lookup by date
+training_data = load_json(TRAINING_KEY)
+training_days = training_data["days"]
 
 NIGHT_LIST_FIELDS = ("date", "sleep_score", "predicted_score", "sleep_time_seconds", "stages_valid")
 
@@ -94,6 +98,22 @@ def get_night(night_date: str) -> dict:
     if night_date not in sleep_nights:
         raise HTTPException(status_code=404, detail=f"No sleep data for {night_date}")
     return sleep_nights[night_date]
+
+
+
+########## Training ##########
+
+@app.get("/training/days")
+def list_training_days() -> dict:
+    """Light list of all training day"""
+    return training_data
+
+
+@app.get("/training/days/{day_date}")  # Date format : YYYY-MM-DD
+def get_training_day(day_date: str) -> dict:
+    if day_date not in training_days:
+        raise HTTPException(status_code=404, detail=f"No training data for {day_date}")
+    return training_days[day_date]
 
 
 handler = Mangum(app, lifespan="off") # "lifespan" argument in case that startup/shutdown events are used (not this case here because the data is loaded at the import)

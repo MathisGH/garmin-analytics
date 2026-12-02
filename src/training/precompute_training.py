@@ -11,10 +11,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from src.training.daily import build_daily_training
 from src.database import DB_PATH
-
-
+from src.training.daily import build_daily_training
 
 OUTPUT_PATH = Path("data/training_precomputed.json")
 
