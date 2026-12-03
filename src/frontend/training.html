@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Garmin Training</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav">
+            <a class="brand" href="index.html">⌚ Garmin <span>Monitoring</span></a>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="anomaly.html">Anomalies</a>
+                <a href="sleep.html">Sleep</a>
+                <a href="training.html" class="active">Training</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Training</h1>
+        <p class="lead" id="intro">Loading...</p>
+        <div id="load-error" class="error"></div>
+
+        <section class="panel">
+            <h2><span class="step">1</span> Daily training load and the following night</h2>
+            <label for="period-select">Period:</label>
+            <select id="period-select">
+                <option value="30">Last 30 days</option>
+                <option value="90" selected>Last 90 days</option>
+                <option value="180">Last 180 days</option>
+                <option value="365">Last 365 days</option>
+                <option value="0">All days</option>
+            </select>
+            <div class="chart-box" style="height: 340px;"><canvas id="load-canvas"></canvas></div>
+            <div class="note">
+                <strong>How to read this chart</strong>
+                <ul>
+                    <li>Bars: the day's <em>training load</em> (Garmin's estimate of how demanding each session was, summed over the day). No bar = rest day.</li>
+                    <li>Line: the sleep score of the night <em>after</em> that day (the night ending the next morning). The last days have no line yet: that night has not happened or is not extracted.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2><span class="step">2</span> Does a harder day mean a worse night?</h2>
+            <p class="muted">Average sleep score of the following night, by training level of the day. Levels are the tertiles of my training days: the lightest third of days with a session, the middle third and the hardest third.</p>
+            <div class="chart-box" style="height: 280px;"><canvas id="level-canvas"></canvas></div>
+            <div id="level-table"></div>
+            <div class="note" id="level-comment" style="margin-top: 14px;"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Limits</h2>
+            <div class="note" style="margin: 0;">
+                <ul>
+                    <li><strong>One person only</strong> (my own watch): nothing here generalizes to other people.</li>
+                    <li><strong>Associations, not causes</strong>: hard days are not random. They fall on certain days of the week and times of day, which also shape sleep.</li>
+                    <li><strong>Garmin's load, not mine</strong>: the training load is computed by the watch, per session, and sometimes recomputed afterwards.</li>
+                    <li><strong>The score, not the duration</strong>: in my data the effect shows up on the sleep <em>score</em> (which uses heart rate and stress during the night) much more than on how long I sleep.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = "https://738qk36avg.execute-api.eu-west-3.amazonaws.com";
+
+        const LOAD_COLOR = "#e76f51";
+        const SLEEP_COLOR = "#457b9d";
+        const LEVELS = [
+            { key: "rest", name: "Rest day", color: "#98a2b3" },
+            { key: "light", name: "Light", color: "#2a9d8f" },
+            { key: "medium", name: "Medium", color: "#e9a23b" },
+            { key: "hard", name: "Hard", color: "#e63946" },
+        ];
+
+        let days = [];          // [{date, n_sessions, total_training_load, ..., next_night_sleep_score}], oldest first
+        let loadChart = null;
+
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.round((seconds % 3600) / 60);
+            return hours > 0 ? `${hours}h${String(minutes).padStart(2, "0")}` : `${minutes} min`;
+        }
+
+        /* ---------- 1. Load and next night ---------- */
+        function drawLoadChart(count) {
+            const subset = count === 0 ? days : days.slice(-count);
+            if (loadChart) loadChart.destroy();
+            loadChart = new Chart(document.getElementById("load-canvas"), {
+                data: {
+                    labels: subset.map(d => d.date),
+                    datasets: [
+                        { type: "bar", label: "Training load", data: subset.map(d => d.total_training_load),
+                          backgroundColor: LOAD_COLOR, borderRadius: 2, yAxisID: "yLoad", order: 2 },
+                        { type: "line", label: "Sleep score, following night", data: subset.map(d => d.next_night_sleep_score),
+                          borderColor: SLEEP_COLOR, backgroundColor: SLEEP_COLOR, borderWidth: 1.5, pointRadius: 1.5,
+                          spanGaps: false, yAxisID: "ySleep", order: 1 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                afterBody: items => {
+                                    const day = subset[items[0].dataIndex];
+                                    if (day.n_sessions === 0) return "Rest day";
+                                    const km = (day.total_distance_m / 1000).toFixed(1);
+                                    return `${day.n_sessions} session(s): ${formatDuration(day.total_duration_s)}, ${km} km`;
+                                },
+                            },
+                        },
+                    },
+                    scales: {
+                        x: { ticks: { maxTicksLimit: 10 } },
+                        yLoad: { position: "left", beginAtZero: true, title: { display: true, text: "Training load" } },
+                        ySleep: { position: "right", suggestedMin: 40, suggestedMax: 100,
+                                  grid: { drawOnChartArea: false }, title: { display: true, text: "Sleep score" } },
+                    },
+                },
+            });
+        }
+
+        /* ---------- 2. Levels ---------- */
+        // Rest days = no session. Days with a session are split in three equal groups (tertiles) by training load.
+        // Only days whose following night is known are used, so every level is compared on the same kind of days.
+        function computeLevels(allDays) {
+            const known = allDays.filter(d => d.next_night_sleep_score !== null);
+            const trainedLoads = known.filter(d => d.total_training_load > 0)
+                .map(d => d.total_training_load).sort((a, b) => a - b);
+            if (trainedLoads.length < 3) return null;
+            const lowCut = trainedLoads[Math.floor(trainedLoads.length / 3)];
+            const highCut = trainedLoads[Math.floor(2 * trainedLoads.length / 3)];
+            const levelOf = load => load <= 0 ? "rest" : load < lowCut ? "light" : load < highCut ? "medium" : "hard";
+
+            const stats = Object.fromEntries(LEVELS.map(l => [l.key, { n: 0, sum: 0 }]));
+            known.forEach(d => {
+                const s = stats[levelOf(d.total_training_load)];
+                s.n += 1;
+                s.sum += d.next_night_sleep_score;
+            });
+            LEVELS.forEach(l => { stats[l.key].mean = stats[l.key].n ? stats[l.key].sum / stats[l.key].n : null; });
+            const ranges = {
+                rest: "no session",
+                light: `below ${Math.round(lowCut)}`,
+                medium: `${Math.round(lowCut)} to ${Math.round(highCut)}`,
+                hard: `${Math.round(highCut)} and above`,
+            };
+            return { stats, ranges, total: known.length };
+        }
+
+        function drawLevels(result) {
+            new Chart(document.getElementById("level-canvas"), {
+                type: "line",
+                data: {
+                    labels: LEVELS.map(l => l.name),
+                    datasets: [{
+                        label: "Mean sleep score, following night",
+                        data: LEVELS.map(l => result.stats[l.key].mean),
+                        showLine: false,
+                        pointRadius: 9,
+                        pointHoverRadius: 11,
+                        pointBackgroundColor: LEVELS.map(l => l.color),
+                        pointBorderColor: LEVELS.map(l => l.color),
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `Mean score ${ctx.parsed.y.toFixed(1)} over ${result.stats[LEVELS[ctx.dataIndex].key].n} nights`,
+                            },
+                        },
+                    },
+                    scales: {
+                        x: { offset: true },  // padding so the first and last points are not cut by the plot edge
+                        y: { title: { display: true, text: "Mean sleep score (axis does not start at 0)" } },
+                    },
+                },
+            });
+
+            const rows = LEVELS.map(l => `
+                <tr>
+                    <td><span class="dot" style="background:${l.color}"></span>${l.name}</td>
+                    <td>${result.ranges[l.key]}</td>
+                    <td>${result.stats[l.key].n}</td>
+                    <td><strong>${result.stats[l.key].mean === null ? "n/a" : result.stats[l.key].mean.toFixed(1)}</strong></td>
+                </tr>`).join("");
+            document.getElementById("level-table").innerHTML = `
+                <table class="levels">
+                    <thead><tr><th>Level</th><th>Day's training load</th><th>Nights</th><th>Mean score after</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>`;
+
+            const rest = result.stats.rest.mean;
+            const hard = result.stats.hard.mean;
+            document.getElementById("level-comment").innerHTML = (rest !== null && hard !== null)
+                ? `After a rest day my following night scores <strong>${rest.toFixed(1)}</strong> on average, after a hard day
+                   <strong>${hard.toFixed(1)}</strong> (${(hard - rest >= 0 ? "+" : "−") + Math.abs(hard - rest).toFixed(1)} points).
+                   This is an association in my own data, based on ${result.total} nights: hard days and short or restless nights can share causes
+                   that the watch does not see.`
+                : "Not enough nights to compare the levels yet.";
+        }
+
+        function fillIntro() {
+            const trained = days.filter(d => d.n_sessions > 0).length;
+            document.getElementById("intro").textContent =
+                `${days.length} days from ${days[0].date} to ${days[days.length - 1].date}, ${trained} with at least one session. ` +
+                `Does the way I train show in the way I sleep the same night?`;
+        }
+
+        async function init() {
+            try {
+                const response = await fetch(`${API_BASE}/training/days`);
+                if (!response.ok) throw new Error(`API error ${response.status}`);
+                const payload = await response.json();
+                days = Object.entries(payload.days)
+                    .map(([date, values]) => ({ date, ...values }))
+                    .sort((a, b) => a.date.localeCompare(b.date));  // ISO dates sort correctly as text
+                if (days.length === 0) throw new Error("no training data");
+            } catch (err) {
+                document.getElementById("intro").textContent = "";
+                document.getElementById("load-error").textContent = `Could not load training data: ${err.message}`;
+                return;
+            }
+            fillIntro();
+            drawLoadChart(Number(document.getElementById("period-select").value));
+            document.getElementById("period-select").addEventListener("change", e => drawLoadChart(Number(e.target.value)));
+
+            const levels = computeLevels(days);
+            if (levels) {
+                drawLevels(levels);
+            } else {
+                document.getElementById("level-comment").textContent = "Not enough training days yet to compare levels.";
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
