@@ -20,6 +20,7 @@ import sys
 import time
 
 import boto3
+
 from src.training.precompute_training import OUTPUT_PATH
 
 S3_BUCKET = "garmin-anomaly-mathisdurand-2026" # The one in the eu-north-1 region (change region and name later)
