@@ -48,9 +48,9 @@ class FakeS3:
         # Pick the fake JSON according to the requested file
         if Key == "scores_precomputed.json":
             payload = FAKE_ANOMALY
-        elif Key == "slep_precomputed.json":
+        elif Key == "sleep_precomputed.json":
             payload = FAKE_SLEEP
-        elif Key == "training_precomputed":
+        elif Key == "training_precomputed.json":
             payload = TRAINING_PAYLOAD
         # json.dumps: dict -> JSON text; .encode(): text -> bytes (S3 returns bytes);
         # io.BytesIO: an in-memory "file" exposing .read(), like the real response Body
