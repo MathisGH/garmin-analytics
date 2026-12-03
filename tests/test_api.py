@@ -24,7 +24,17 @@ FAKE_SLEEP = {
         "sleep_time_seconds": 27000, "stages_valid": True, "detail": "x",
     }],
 }
-
+TRAINING_PAYLOAD = {
+    "generated_at": "2026-01-01T00:00:00",
+    "days": {
+        "2026-01-05": {
+            "n_sessions": 1, "total_duration_s": 3000.0, "total_distance_m": 8000.0,
+            "total_training_load": 100.0, "total_elevation_gain_m": 50.0,
+            "max_aerobic_training_effect": 3.0, "max_anaerobic_training_effect": 0.0,
+            "next_night_sleep_score": 80.0, "next_night_sleep_time_seconds": 27000.0,
+        },
+    },
+}
 
 class FakeS3:
     """Mimics boto3's S3 client: get_object returns {'Body': <readable>}"""
@@ -36,7 +46,12 @@ class FakeS3:
         # Parameter names must match boto3's keyword arguments (Bucket, Key),
         # because api.py calls get_object(Bucket=..., Key=...)
         # Pick the fake JSON according to the requested file
-        payload = FAKE_ANOMALY if Key == "scores_precomputed.json" else FAKE_SLEEP
+        if Key == "scores_precomputed.json":
+            payload = FAKE_ANOMALY
+        elif Key == "slep_precomputed.json":
+            payload = FAKE_SLEEP
+        elif Key == "training_precomputed":
+            payload = TRAINING_PAYLOAD
         # json.dumps: dict -> JSON text; .encode(): text -> bytes (S3 returns bytes);
         # io.BytesIO: an in-memory "file" exposing .read(), like the real response Body
         return {"Body": io.BytesIO(json.dumps(payload).encode())}
