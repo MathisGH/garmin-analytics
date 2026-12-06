@@ -1,12 +1,11 @@
 """
-daily.py -- 
+daily.py -- daily training table.
 
-Goal: 
+Goal: give one row per calendar day, combining training totals with the following night's sleep.
+How: aggregate the activities table by day, fill rest days with 0, then attach the sleep of night D -> D+1.
 
-How: 
-
-Note: For max_aerobic_training_effect and max_anaerobic_training_effect, a NaN value means the activity had no
-    value for these features; a 0 means this day was a rest day (no activity)
+Note: for max_aerobic_training_effect and max_anaerobic_training_effect, NaN means the activity had no
+value for this feature; 0 means it was a rest day (no activity).
 """
 
 import sqlite3

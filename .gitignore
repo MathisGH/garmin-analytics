@@ -20,3 +20,4 @@ tests_other.py
 *.tfstate
 *.tfstate.*
 logs/
+learning/

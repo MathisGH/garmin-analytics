@@ -9,3 +9,4 @@ python-dotenv==1.2.2
 scikit-learn==1.9.0
 torch==2.13.0
 uvicorn==0.51.0
+google-genai==3.7.0
