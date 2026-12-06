@@ -7,7 +7,9 @@ How: read the SQLite database, compute the metrics in pandas, return plain Pytho
 """
 
 import sqlite3
+
 import pandas as pd
+
 from src.database import DB_PATH
 from src.training.daily import build_daily_training
 

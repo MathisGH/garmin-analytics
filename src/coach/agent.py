@@ -6,12 +6,14 @@ Goal: let the model request a tool, run it locally and return the result to the 
 How: describe each function of tools.py to the model, then handle its tool calls.
 """
 
-from dotenv import load_dotenv
-from google import genai
-from src.coach.tools import get_recent_training
-from src.database import DB_PATH
 import json
 from datetime import date
+
+from dotenv import load_dotenv
+from google import genai
+
+from src.coach.tools import get_recent_training
+from src.database import DB_PATH
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
