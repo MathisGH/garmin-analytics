@@ -21,3 +21,4 @@ tests_other.py
 *.tfstate.*
 logs/
 learning/
+!corpus/corpus_manifest.csv
