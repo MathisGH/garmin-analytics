@@ -7,9 +7,9 @@ How:
 """
 
 import json
+import time
 from dataclasses import asdict
 from pathlib import Path
-import time
 
 import faiss
 import numpy as np
@@ -29,7 +29,7 @@ BATCH_SIZE = 50             # texts sent per API call (free tier has rate limits
 MAX_RETRIES = 5
 
 
-def embed_texts(client: genai.Client, texts: list[str], task_type: str) -> list[list[float]]:
+def embed_texts(client: genai.Client, texts: list[str], task_type: str) -> list[list[float]]: # task_type : "RETRIEVAL_QUERY" or "RETRIEVAL_DOCUMENT"
     """Return one embedding vector per text, sending them to the API in batches."""
     vectors = []
     i = 0

@@ -9,8 +9,10 @@ How: read the SQLite database, compute the metrics in pandas, return plain Pytho
 import sqlite3
 
 import pandas as pd
+from dotenv import load_dotenv
+from google import genai
 
-from src.database import DB_PATH
+from src.coach.rag.search import search
 from src.training.daily import build_daily_training
 
 HARD_SESSION_QUANTILE = 0.80 # For "hard" sessions, we'll pick from the ones with the most training_load (80 percentile)
@@ -109,7 +111,21 @@ def get_recent_training(db_path, days=14):
     }
 
 
+def search_literature(client: genai.Client, query: str) -> list[dict]:
+    """Return the passages the model needs to answer and cite them: source, pages, text."""
+    return [
+        {
+            "source": result["source"],
+            "pages": f"p.{result['page_start']}-{result['page_end']}",
+            "text": result["text"],
+        }
+        for result in search(client, query, k=5)
+    ]
+
+
 if __name__ == "__main__":
     import json
+    load_dotenv()
+    client = genai.Client()
 
-    print(json.dumps(get_recent_training(DB_PATH), indent=2))
+    print(json.dumps(search_literature(client, "Does polarized training improve VO2max?"), indent=2))

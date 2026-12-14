@@ -8,11 +8,12 @@ How: describe each function of tools.py to the model, then handle its tool calls
 
 import json
 from datetime import date
+from functools import partial
 
 from dotenv import load_dotenv
 from google import genai
 
-from src.coach.tools import get_recent_training
+from src.coach.tools import get_recent_training, search_literature
 from src.database import DB_PATH
 
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -32,7 +33,7 @@ Speak to the athlete directly ("you").
 
 # Rules
 - Use the available tools whenever the answer depends on the athlete's own data or on research.
-  Never guess his data. For general questions, answer directly.
+  Never guess his data.
 - The data ends on the "as_of_date" returned by the tool. Compare it with today's date.
   Never call an older session or night "today", "yesterday" or "last night": give its date.
   If the data is older than today, say that more recent sessions may be missing.
@@ -47,13 +48,30 @@ Speak to the athlete directly ("you").
 - If the athlete mentions pain, do not diagnose: tell him to see a doctor or a physiotherapist.
   Do not mention pain otherwise.
 
+# Tools
+- get_recent_training returns the athlete's own sessions and sleep. It has NO intensity breakdown
+  (no heart-rate zones), so it cannot tell whether his training is polarized.
+- search_literature returns research excerpts.
+- If the question refers to the athlete's own training ("my sessions", "my training", "my week")
+  AND to research, you MUST call both tools before answering.
+
+# Research
+- Every claim about research must come from the excerpts returned by search_literature.
+  Never add findings from memory.
+- Cite each claim as (source, pages), for example (oliveira2024_polarized_meta, p.2-2).
+- If the excerpts do not answer the question, say so. Fragments made of numbers
+  without sentences (tables) are not evidence you can interpret.
+- If the athlete asks about something his data cannot show, say what is missing.
+  Do not answer only with a definition.
+
 # Output format
 For questions about his next sessions, answer in at most 4 short sentences:
 1. the suggested session, with its day and details;
 2. the main reason, based on the data;
 3. what you assume or do not know;
 4. what to watch for.
-For general questions, answer in at most 4 short sentences without using his data.
+For general questions that need no tool, answer in at most 4 short sentences.
+For questions about research, answer in at most 5 short sentences, with a citation for each claim.
 """
 
 RECENT_TRAINING_TOOL = {
@@ -80,10 +98,39 @@ RECENT_TRAINING_TOOL = {
     },
 }
 
+SEARCH_LITERATURE_TOOL = {
+    "type": "function",
+    "name": "search_literature",
+    "description": (
+        "Searches a library of scientific articles on running and endurance training science "
+        "(for example training load, intensity, recovery, sleep, race preparation) "
+        "and returns the 5 most relevant excerpts, each with its source and pages. "
+        "Use it when the answer depends on what research says. "
+        "Do not use it for the athlete's own sessions or sleep: use get_recent_training for that."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": (
+                    "What to look for, in English, written as keywords on the topic, "
+                    "not as the athlete's question."
+                ),
+            },
+        },
+        "required": ["query"],
+    },
+}
+
 load_dotenv()
 client = genai.Client()
 
-TOOLS = {"get_recent_training": get_recent_training}  # name the model uses -> Python function
+get_recent_training_tool = partial(get_recent_training, db_path=DB_PATH)
+search_literature_tool = partial(search_literature, client=client)
+
+TOOLS = {"get_recent_training": get_recent_training_tool,
+         "search_literature": search_literature_tool,}  # name the model uses -> Python function
 MAX_TOOL_ROUNDS = 5  # safety net against an endless loop (and an endless bill)
 
 
@@ -92,7 +139,7 @@ def run_tool(step):
     function = TOOLS.get(step.name)  # None if the model asks for an unknown tool
     if function is None:
         return {"error": f"Unknown tool: {step.name}"}
-    return function(DB_PATH, **(step.arguments or {}))
+    return function(**(step.arguments or {}))
 
 
 def ask_coach(question):
@@ -102,7 +149,7 @@ def ask_coach(question):
         interaction = client.interactions.create(
             model=MODEL_NAME,
             input=history,
-            tools=[RECENT_TRAINING_TOOL],
+            tools=[RECENT_TRAINING_TOOL, SEARCH_LITERATURE_TOOL],
             store=False,
             system_instruction=SYSTEM_PROMPT
         )
@@ -118,7 +165,7 @@ def ask_coach(question):
                     "call_id": step.id,  # which request this answers
                     "result": [{"type": "text", "text": json.dumps(run_tool(step=step))}],
                 })
-                print(step.name)
+                print(step.name, step.arguments)
         if call_count == 0:
             return interaction.output_text
 
@@ -128,7 +175,10 @@ def ask_coach(question):
 if __name__ == "__main__":
     QUESTIONS = [
         "My legs feel very heavy. What should I run tomorrow?",
-        "My legs feel great. What should I run tomorrow?"
+        "My legs feel great. What should I run tomorrow?",
+        "What does research say about polarized training for amateur runners?",
+        "Look at my last sessions: is my recent training polarized, according to research?",
+        "Based on my recent sessions and on research about training load progression, what should I do next week?",
     ]
     for question in QUESTIONS:
         print(f"\n>>> {question}")
