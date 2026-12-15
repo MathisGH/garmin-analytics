@@ -6,9 +6,10 @@ Goal:
 How: 
 """
 
-from src.coach.rag.clean import clean_document, CORPUS_PATH, PAGE_BREAK
 import json
 from pathlib import Path
+
+from src.coach.rag.clean import CORPUS_PATH, PAGE_BREAK, clean_document
 
 QUESTIONS_DIR = Path("eval")
 
