@@ -1,0 +1,18 @@
+[
+  {
+    "id": "q01",
+    "question": "How much training time do elite runners spend at low intensity?",
+    "answers": [
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [1],
+        "evidence": "elite endurance athletes perform approximately 80% of their training at low intensity"
+      },
+      {
+        "source": "haugen2022_world_class",
+        "pages": [10],
+        "evidence": "The most consistent training intensity characteristic of elite distance runners is that most of the running distance (≥ 80%) is performed at low intensity"
+      }
+    ]
+  }
+]
