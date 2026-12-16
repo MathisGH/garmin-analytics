@@ -29,6 +29,24 @@ def first_hit_rank(results: list[dict], answers: list[dict]) -> int | None:
     return None
 
 
+def hit_rate_at_k(ranks: list[int | None], k) -> float:
+    """"""
+    hits = 0
+    for rank in ranks:
+        if rank is not None and rank <= k:
+            hits += 1
+    return hits / len(ranks)
+
+
+def mrr(ranks: list[int | None]) -> float:
+    """"""
+    total = 0
+    for rank in ranks:
+        if rank is not None:
+            total += 1/rank
+    return total / len(ranks)
+
+
 if __name__ == "__main__":
     answers = [{"source": "a", "pages": [11]}]
     assert is_hit({"source": "a", "page_start": 10, "page_end": 11}, answers)
@@ -41,3 +59,8 @@ if __name__ == "__main__":
     ]
     assert first_hit_rank(results, answers) == 2
     assert first_hit_rank(results[:1], answers) is None
+
+    ranks = [1, 3, None, 12]
+    assert hit_rate_at_k(ranks, 5) == 0.5
+    assert hit_rate_at_k(ranks, 1) == 0.25
+    assert round(mrr(ranks), 3) == 0.354
