@@ -14,5 +14,119 @@
         "evidence": "The most consistent training intensity characteristic of elite distance runners is that most of the running distance (≥ 80%) is performed at low intensity"
       }
     ]
+  },
+  {
+    "id": "q02",
+    "question": "How many sessions per week do elite runners do?",
+    "answers": [
+      {
+        "source": "haugen2022_world_class",
+        "pages": [1],
+        "evidence": "These differences are mainly explained by more running kilometers on each session for marathon runners. Both groups perform 11-14 sessions per week"
+      },
+      {
+        "source": "haugen2022_world_class",
+        "pages": [14],
+        "evidence": "These differences are mainly explained by fewer running kilometers for each session for track runners, as training frequency (11-14 sessions per week) is equal for both groups."
+      }
+    ]
+  },
+    {
+    "id": "q03",
+    "question": "What are the benefits of low intensity training in running?",
+    "answers": [
+      {
+        "source": "haugen2022_world_class",
+        "pages": [7],
+        "evidence": "Accumulated volume of low intensity running seems to be a characteristic of those with better running economy [123, 124]"
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "What is a polarized training intensity distribution (TID)?",
+    "answers": [
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [2],
+        "evidence": "The distribution between low and high intensity training is often quantified as 80:20%, or 75-80% with low intensity, 5% threshold intensity, and 15-20% as high intensity training."
+      },
+      {
+        "source": "oliveira2024_polarized_meta",
+        "pages": [2],
+        "evidence": "POL consists of high training volumes in Z1 (75-80%), moderate volumes in Z3 (15-20%), and a small fraction in Z2 (< 10%)."
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "Which aspect of fitness does polarized training improve more than other approaches?",
+    "answers": [
+      {
+        "source": "oliveira2024_polarized_meta",
+        "pages": [1],
+        "evidence": "POL is superior to other TIDs for improving VO2peak, particularly in shorter duration interventions and highly trained athletes."
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "question": "Does the length of a training program change how well polarized training works?",
+    "answers": [
+      {
+        "source": "oliveira2024_polarized_meta",
+        "pages": [13],
+        "evidence": "POL was only shown to be superior to other TIDs on VO2peak when intervention duration was < 12 weeks"
+      },
+      {
+        "source": "oliveira2024_polarized_meta",
+        "pages": [2],
+        "evidence": "Polarized training superiority was mostly evident for interventions lasting less than 12 weeks."
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "Did polarized or threshold training improve 10 km performance more in recreational runners?",
+    "answers": [
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [8],
+        "evidence": "Both groups increased their 10 km performance by 5.0 vs. 3.5% for polarized vs. THR TID."
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "question": "What happens to endurance athletes who do only high-volume low-intensity training, without more intense sessions?",
+    "answers": [
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [9],
+        "evidence": "Exclusive emphasis of THR or HVLIT did not lead to further improvements in endurance performance in well-trained athletes."
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "question": "How do elite runners build up their weekly mileage at the start of a training year?",
+    "answers": [
+      {
+        "source": "haugen2022_world_class",
+        "pages": [8],
+        "evidence": "The initial training week is performed with ~ 40-60% of peak weekly running volume, increasing by ~ 5-15 km each week until maximal volume is reached"
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Why would intense training raise aerobic capacity quickly in short programs?",
+    "answers": [
+      {
+        "source": "oliveira2024_polarized_meta",
+        "pages": [19],
+        "evidence": "Of these adaptations, the one that most likely contributes to improvements in VO2peak in studies with a short duration, such as those included in our systematic review, is an increase in blood volume."
+      }
+    ]
   }
 ]

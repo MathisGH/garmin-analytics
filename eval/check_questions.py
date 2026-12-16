@@ -21,7 +21,6 @@ def check_answer(answer: dict) -> bool:
     evidence = " ".join(evidence.split())
     pages = [" ".join(page.split()) for page in pages]
     evidence_text = " ".join(pages[page - 1] for page in pages_number)
-    print(evidence_text)
 
     return evidence in evidence_text
 
