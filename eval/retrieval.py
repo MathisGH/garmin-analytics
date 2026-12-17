@@ -6,6 +6,11 @@ Goal:
 How: 
 """
 
+from src.coach.rag.search import search
+from google import genai
+from dotenv import load_dotenv
+import json
+from pathlib import Path
 
 
 def is_hit(result: dict, answers: list[dict]) -> bool:
@@ -47,6 +52,30 @@ def mrr(ranks: list[int | None]) -> float:
     return total / len(ranks)
 
 
+def evaluate(client, questions, k=20) -> list[int | None]:
+    """"""
+    ranks = []
+    for question in questions:
+        results = search(client, question["question"], k=k)
+        rank = first_hit_rank(results, question["answers"])
+        ranks.append(rank)
+
+    return ranks
+
+
+def show_top(client, question: dict, k: int = 5) -> None:
+    """Print the top-k search results for one question, to debug why a rank is not 1."""
+    print(f"\n>>> {question['id']}: {question['question']}")
+    results = search(client, question["question"], k=k)
+    for rank, result in enumerate(results, start=1):
+        hit = is_hit(result, question["answers"])
+        print(
+            f"{rank} | {result['chunk_id']} | p.{result['page_start']}-{result['page_end']} "
+            f"| hit={hit}"
+        )
+        print(f"    {result['text'][:200]}...")
+        
+
 if __name__ == "__main__":
     answers = [{"source": "a", "pages": [11]}]
     assert is_hit({"source": "a", "page_start": 10, "page_end": 11}, answers)
@@ -64,3 +93,16 @@ if __name__ == "__main__":
     assert hit_rate_at_k(ranks, 5) == 0.5
     assert hit_rate_at_k(ranks, 1) == 0.25
     assert round(mrr(ranks), 3) == 0.354
+
+    load_dotenv()
+    client = genai.Client()
+    questions = json.loads(Path("eval/questions.json").read_text(encoding="utf-8"))
+    ranks = evaluate(client, questions)  # one search per question, k=20
+
+    for question, rank in zip(questions, ranks):
+        print(f"{question['id']}: rank {rank}")
+
+    for k in (1, 3, 5, 10):
+        rate = hit_rate_at_k(ranks, k)
+        print(f"hit rate@{k}: {round(rate * len(ranks))}/{len(ranks)} ({rate:.0%})")
+    print(f"MRR: {mrr(ranks):.2f}")

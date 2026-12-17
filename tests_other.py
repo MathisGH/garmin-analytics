@@ -1,12 +1,15 @@
-"""Quick check: compare dates in the sleep JSON with the database."""
+import json
 from pathlib import Path
 
-from src.coach.rag.clean import CORPUS_PATH, PAGE_BREAK, clean_document
+from dotenv import load_dotenv
+from google import genai
 
-out_dir = Path("data/cleaned")
-out_dir.mkdir(parents=True, exist_ok=True)
+from eval.retrieval import show_top
 
-for pdf_path in sorted(CORPUS_PATH.glob("*.pdf")):
-    pages = clean_document(pdf_path).split(PAGE_BREAK)
-    content = "\n\n".join(f"[PAGE {n}]\n{page}" for n, page in enumerate(pages, start=1))
-    (out_dir / f"{pdf_path.stem}.txt").write_text(content, encoding="utf-8")
+load_dotenv()
+client = genai.Client()
+questions = json.loads(Path("eval/questions.json").read_text(encoding="utf-8"))
+
+by_id = {q["id"]: q for q in questions}
+show_top(client, by_id["q08"])
+show_top(client, by_id["q04"])

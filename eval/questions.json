@@ -55,6 +55,11 @@
         "source": "oliveira2024_polarized_meta",
         "pages": [2],
         "evidence": "POL consists of high training volumes in Z1 (75-80%), moderate volumes in Z3 (15-20%), and a small fraction in Z2 (< 10%)."
+      },
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [1],
+        "evidence": "(i.e., significant % of HVLIT and high-intensity training) during certain phases of the season"
       }
     ]
   },
@@ -104,6 +109,11 @@
         "source": "stoggl2015_tid_elite",
         "pages": [9],
         "evidence": "Exclusive emphasis of THR or HVLIT did not lead to further improvements in endurance performance in well-trained athletes."
+      },
+      {
+        "source": "stoggl2015_tid_elite",
+        "pages": [11],
+        "evidence": "when the amount of HVLIT by elite athletes is doubled, no further improvement in performance is evident"
       }
     ]
   },
