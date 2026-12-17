@@ -11,3 +11,4 @@ torch==2.13.0
 uvicorn==0.51.0
 google-genai==3.7.0
 pypdf==7.3.1
+faiss-cpu==1.16.1
