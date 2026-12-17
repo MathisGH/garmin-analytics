@@ -6,13 +6,15 @@ Goal:
 How: 
 """
 
-from src.coach.rag.search import search
-from eval.bm25 import bm25_search
-from google import genai
-from dotenv import load_dotenv
 import json
-from pathlib import Path
 from functools import partial
+from pathlib import Path
+
+from dotenv import load_dotenv
+from google import genai
+
+from eval.bm25 import bm25_search
+from src.coach.rag.search import search
 
 
 def is_hit(result: dict, answers: list[dict]) -> bool:

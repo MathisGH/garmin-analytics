@@ -12,13 +12,17 @@ import re
 
 import numpy as np
 from rank_bm25 import BM25Okapi
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from src.coach.rag.index import INDEX_DIR
 
+STOP_WORDS = set(ENGLISH_STOP_WORDS)
 
 def tokenize(text: str) -> list[str]:
     """Lowercase the text and split it into words (letters and digits only)."""
-    return re.findall(r"\w+", text.lower())
+    clean_1 = re.findall(r"\w+", text.lower())
+    clean_2 = [w for w in clean_1 if w not in STOP_WORDS]
+    return clean_2
 
 
 def bm25_search(query: str, k: int = 5) -> list[dict]:
