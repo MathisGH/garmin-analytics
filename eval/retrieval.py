@@ -7,10 +7,12 @@ How:
 """
 
 from src.coach.rag.search import search
+from eval.bm25 import bm25_search
 from google import genai
 from dotenv import load_dotenv
 import json
 from pathlib import Path
+from functools import partial
 
 
 def is_hit(result: dict, answers: list[dict]) -> bool:
@@ -52,11 +54,11 @@ def mrr(ranks: list[int | None]) -> float:
     return total / len(ranks)
 
 
-def evaluate(client, questions, k=20) -> list[int | None]:
+def evaluate(search_fn, questions, k=20) -> list[int | None]:
     """"""
     ranks = []
     for question in questions:
-        results = search(client, question["question"], k=k)
+        results = search_fn(question["question"], k=k)
         rank = first_hit_rank(results, question["answers"])
         ranks.append(rank)
 
@@ -74,7 +76,7 @@ def show_top(client, question: dict, k: int = 5) -> None:
             f"| hit={hit}"
         )
         print(f"    {result['text'][:200]}...")
-        
+
 
 if __name__ == "__main__":
     answers = [{"source": "a", "pages": [11]}]
@@ -97,12 +99,21 @@ if __name__ == "__main__":
     load_dotenv()
     client = genai.Client()
     questions = json.loads(Path("eval/questions.json").read_text(encoding="utf-8"))
-    ranks = evaluate(client, questions)  # one search per question, k=20
 
-    for question, rank in zip(questions, ranks):
-        print(f"{question['id']}: rank {rank}")
+    search_functions = {
+        "embedding": partial(search, client),  # fixes `client` as the first positional argument
+        "bm25": bm25_search,
+    }
+    all_ranks = {name: evaluate(fn, questions) for name, fn in search_functions.items()}
 
-    for k in (1, 3, 5, 10):
-        rate = hit_rate_at_k(ranks, k)
-        print(f"hit rate@{k}: {round(rate * len(ranks))}/{len(ranks)} ({rate:.0%})")
-    print(f"MRR: {mrr(ranks):.2f}")
+    print("Rank of the first correct result, per question:")
+    for i, question in enumerate(questions):
+        row = " | ".join(f"{name} {all_ranks[name][i]}" for name in all_ranks)
+        print(f"{question['id']}: {row}")
+
+    for name, name_ranks in all_ranks.items():
+        print(f"\n{name}")
+        for k in (1, 3, 5, 10):
+            rate = hit_rate_at_k(name_ranks, k)
+            print(f"  hit rate@{k}: {round(rate * len(name_ranks))}/{len(name_ranks)} ({rate:.0%})")
+        print(f"  MRR: {mrr(name_ranks):.2f}")
