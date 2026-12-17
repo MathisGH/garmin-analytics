@@ -38,6 +38,7 @@ Date: 2026-12-17
 
 - Embeddings are better than or equal to BM25 on 9 questions out of 10. The only exception is q07, whose wording shares exact terms with the passage ("10 km", "polarized", "threshold"), the case where keyword search works well.
 - q03 ("benefits of low intensity training") is not found by BM25 at all: question and passage share almost no words.
+- Without stop words: gives better results for 7, worth for 3
 
 ## Limitations
 
