@@ -145,6 +145,7 @@ def run_tool(step):
 def ask_coach(question):
     """Answer one question, letting the model call tools as needed"""
     history = [{"type": "user_input", "content": [{"type": "text", "text": question}]}]
+    steps = []
     for _ in range(MAX_TOOL_ROUNDS):
         interaction = client.interactions.create(
             model=MODEL_NAME,
@@ -165,11 +166,11 @@ def ask_coach(question):
                     "call_id": step.id,  # which request this answers
                     "result": [{"type": "text", "text": json.dumps(run_tool(step=step))}],
                 })
-                print(step.name, step.arguments)
+                steps.append([step.name, step.arguments])
         if call_count == 0:
-            return interaction.output_text
+            return interaction.output_text, steps
 
-    return "Sorry, I could not finish: too many tool calls."
+    return "Sorry, I could not finish: too many tool calls.", steps
 
 
 if __name__ == "__main__":
@@ -181,5 +182,7 @@ if __name__ == "__main__":
         "Based on my recent sessions and on research about training load progression, what should I do next week?",
     ]
     for question in QUESTIONS:
+        answer, steps = ask_coach(question)
         print(f"\n>>> {question}")
-        print(ask_coach(question))
+        print(answer)
+        print(steps)
