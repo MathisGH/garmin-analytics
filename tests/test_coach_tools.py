@@ -39,7 +39,7 @@ def test_recent_session_after_last_daily_row_is_kept(tmp_path):
 
     summary = get_recent_training(db_path)
 
-    assert summary["last_daily_data_date"] == "2026-01-11"
-    assert summary["as_of_date"] == "2026-01-12"  # the session of Jan 12 is newer than the daily rows
+    assert summary["last_daily_data_date"] == "Sunday 2026-01-11"
+    assert summary["as_of_date"] == "Monday 2026-01-12"  # the session of Jan 12 is newer than the daily rows
     assert summary["load_last_7_days"] == 300.0
     assert summary["load_vs_usual_pct"] == 300.0
