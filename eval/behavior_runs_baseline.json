@@ -1,0 +1,432 @@
+[
+  {
+    "id": "q01",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Research shows that polarized training is superior to other training intensity distribution models for improving VO2peak, particularly in shorter interventions under 12 weeks and in highly trained athletes (oliveira2024_polarized_meta, p.1-2). \n\nHowever, for other endurance performance surrogates, polarized training generally shows similar effects compared to alternative training models (oliveira2024_polarized_meta, p.1-2). \n\nStudies also indicate that a polarized approach can improve peak performance, time to exhaustion, and specific running performance to a greater extent than threshold-focused training (stoggl2015_tid_elite, p.8-8, 9-9). \n\nAdditionally, combining high-volume low-intensity training with high-intensity training may improve endurance performance while potentially reducing autonomic stress and boredom (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q01",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Research shows that polarized training is superior to other training intensity distribution models for improving VO2peak, particularly in shorter interventions under 12 weeks and in highly trained athletes (oliveira2024_polarized_meta, p.2-2). \nHowever, there is no evidence of polarized training superiority for other investigated endurance performance surrogates (oliveira2024_polarized_meta, p.2-2). \nExperimental studies lasting from 6 weeks to 5 months also demonstrate superior responses to polarized training compared to threshold or high-volume low-intensity training (stoggl2015_tid_elite, p.12-12). \nCombining low-intensity training with high-intensity training may improve endurance performance with potentially less autonomic and hormonal stress and boredom (stoggl2015_tid_elite, p.12-12). \nAn optimal training intensity distribution cannot be definitively identified due to high inter-individual variation and a lack of long-term prospective randomized investigations (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q01",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Research shows that polarized training is superior to other training intensity distribution models for improving VO2peak, particularly in interventions lasting less than 12 weeks (oliveira2024_polarized_meta, p.2-2). \n\nFor other endurance performance surrogates, polarized training yields similar effects to other training distribution models (oliveira2024_polarized_meta, p.1-2). \n\nStudies on well-to-elite athletes also indicate that polarized training can improve parameters like time to exhaustion and peak performance to a greater extent than threshold or high-volume low-intensity training alone (stoggl2015_tid_elite, p.9-9). \n\nHowever, experimental studies demonstrate that an optimal training intensity distribution cannot be universally identified, as responses vary and long-term effects over extended periods need further investigation (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q02",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport scientists note that longer periods of polarized training may lead to a loss in body mass which could negatively impact health (stoggl2015_tid_elite, p.12-12). \n\nResearchers also point out that high-impact disciplines like running involve high eccentric forces and chronic muscle damage, meaning recovery and low-intensity exercise may need to be managed differently than in other sports (stoggl2015_tid_elite, p.12-12). \n\nAdditionally, training adaptation is subject to high inter-individual variation, so the same training distribution will induce different responses among individuals (stoggl2015_tid_elite, p.12-12). \n\nFurthermore, the long-term effects of different forms of training intensity distribution remain to be fully characterized, and an optimal distribution cannot be definitively identified (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q02",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport scientists note that longer periods of polarized training may lead to a loss in body mass, which could negatively impact health (stoggl2015_tid_elite, p.12-12). Research also highlights high inter-individual responses to training, meaning identical intensity distributions can induce different adaptations among individuals (stoggl2015_tid_elite, p.12-12). Furthermore, disciplines involving high eccentric forces and impacts like running involve chronic muscle damage that may alter recovery needs compared to low-impact sports (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q02",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport scientists note that longer periods of polarized training may lead to a loss in body mass in well-trained athletes, which could negatively impact health (stoggl2015_tid_elite, p.12-12). Research also highlights high inter-individual responses to training distribution, meaning adaptation varies significantly between athletes (stoggl2015_tid_elite, p.12-12). Additionally, disciplines involving high eccentric forces and impacts, such as running, may not exhibit the same recovery or tolerance as lower-impact sports (stoggl2015_tid_elite, p.12-12). Furthermore, the long-term effects of different training intensity distribution patterns remain largely uncharacterized (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q03",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Key endurance training principles include targeting physiological parameters like VO2max and thresholds using structured intensity zones (haugen2022_world_class, p.9-10). Successful long-distance training commonly emphasizes a large proportion of low-intensity volume combined with interval sessions and a weekly long run (haugen2022_world_class, p.7-7). Research also highlights pyramidal or polarized intensity distributions, where the vast majority of training volume is performed at low intensity (stoggl2015_tid_elite, p.1-1). Additionally, a polarized distribution may help manage fatigue and reduce the risk of overtraining when training volumes are high (oliveira2024_polarized_meta, p.20-20)."
+  },
+  {
+    "id": "q03",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "State-of-the-art training recommendations combine scientific evidence and results-proven practices from successful runners (haugen2022_world_class, p.2-2). \nSuccessful long-distance runners typically organize their training around a high proportion of low-intensity running combined with a weekly long run and interval sessions (haugen2022_world_class, p.7-7). \nResearch indicates that 80% or more of total running volume is performed at low intensity (haugen2022_world_class, p.1-1). \nThe volume of race-pace running generally increases as the main competition approaches (haugen2022_world_class, p.1-1)."
+  },
+  {
+    "id": "q03",
+    "type": "research",
+    "expected": [
+      "search_literature"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Science shows that long-distance running performance is driven by physiological factors such as maximal oxygen uptake, with training organized around the \"big three\" performance variables (haugen2022_world_class, p.1-1). Research highlights the importance of accumulating high volumes of low-intensity training (LIT) to stimulate peripheral adaptations like mitochondrial biogenesis and capillary density (haugen2022_world_class, p.6-7). Successful training programs typically combine a high proportion of low-intensity volume with targeted high-intensity sessions and a weekly long run (haugen2022_world_class, p.7-7). Studies also point toward pyramidal or polarized intensity distributions as effective models for endurance development (stoggl2015_tid_elite, p.1-1)."
+  },
+  {
+    "id": "q04",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training"
+    ],
+    "diagnosis": "ok",
+    "answer": "Saturday usually fits an easy run or a long/threshold session according to your routine, so you could run an easy session tomorrow, Saturday, December 19. Your training load over the last 7 days matches your usual weekly load very closely at 475.3. I am assuming your legs feel fresh and no sessions are missing from your logs since data ended on December 16. Watch how your body responds to the effort and adjust if you feel unusually tired."
+  },
+  {
+    "id": "q04",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training"
+    ],
+    "diagnosis": "ok",
+    "answer": "For tomorrow, Saturday, December 19, you could run an easy session of about 45 to 50 minutes to fit your usual weekend schedule. Your training load over the last 7 days matches your usual weekly load, and your last hard session was on December 12. This suggestion assumes your legs feel fresh and that no recent sessions are missing since the data ends on December 17. Watch how your body responds during the run and keep the intensity light."
+  },
+  {
+    "id": "q04",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training"
+    ],
+    "diagnosis": "ok",
+    "answer": "For Saturday, December 19, you could plan an easy run of about 8 to 9 km, matching your usual Saturday session. Your training load over the last 7 days is right in line with your usual weekly load, and your last hard session was on December 12. This suggestion assumes your legs feel fresh and that you completed an easy run yesterday, December 17. Watch how your body responds to the effort before deciding on your Sunday run."
+  },
+  {
+    "id": "q05",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Whether your current training of about 40 km per week is too easy or too hard depends on how those kilometers are distributed across intensity zones, which your data does not show (get_recent_training). Research notes that training intensity distribution models—such as pyramidal, polarized, or threshold training—are central to improving endurance performance like a 10 km (haugen2022_world_class, p.10-10). Studies on recreational runners indicate that structured programs incorporating high-intensity intervals or threshold work can improve 10 km performance (stoggl2015_tid_elite, p.8-9). However, your data only tracks overall load and volume rather than specific heart-rate zones or paces (get_recent_training). To determine if your plan fits a sub-40-minute goal, you should evaluate the balance of your easy runs versus hard sessions."
+  },
+  {
+    "id": "q05",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Your training load over the last 7 days is 475.3, which is very close to your usual weekly load of 474.9. Your data shows your running volume and load distribution well, but your training logs do not track heart-rate zones or intensity breakdowns to confirm if your training is polarized. Research on recreational runners shows that structured intensity distribution can improve 10 km performance (stoggl2015_tid_elite, p.8-9). Whether your plan is too easy or hard also depends on how your body responds to the specific intensities of your weekend threshold or long sessions. Watch for signs of persistent fatigue or stagnation in your workouts to gauge if adjustments are needed."
+  },
+  {
+    "id": "q05",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Whether your current weekly training load of around 475 is too easy or too hard for a sub-40-minute 10 km depends on how those kilometers are distributed, as your recent training data lacks intensity breakdowns. Research highlights that targeting a 10 km goal effectively often incorporates specific high-intensity interval training, such as intervals at 3K to 10K pace (haugen2022_world_class, p.6-6). Your data shows a steady weekly volume across four runs, but we do not know the specific paces or heart rates you run at. To determine if the plan needs adjustment, consider incorporating structured threshold or interval sessions alongside your easy and long runs."
+  },
+  {
+    "id": "q06",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Your training plan's structure could potentially be evaluated through the lens of training intensity distribution models, such as polarized or threshold training, which research suggests can influence endurance performance improvements (oliveira2024_polarized_meta, p.2-2). While your data shows your overall training load and consistency across 4 weekly runs, it does not record specific heart-rate zones or intensity breakdowns to show how your volume is distributed between easy, moderate, and high-intensity work. Studies comparing polarized training (high volume at low intensity combined with high-intensity intervals) and threshold training indicate that different distribution models can yield varied adaptations in recreational runners (stoggl2015_tid_elite, p.1-1). To see if your plan could be improved, you would need to track the specific intensity of your sessions (oliveira2024_polarized_meta, p.2-2; haugen2022_world_class, p.10-10) alongside your overall weekly volume."
+  },
+  {
+    "id": "q06",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Research shows that endurance training intensity distributions often follow polarized, pyramidal, or threshold models (haugen2022_world_class, p.10-10), with polarized training (emphasizing low-intensity volume alongside high-intensity work) and threshold training being among the most effective for performance improvements (oliveira2024_polarized_meta, p.2-2). \n\nHowever, your training data only tracks your weekly load and session durations without an intensity breakdown, so it cannot show whether your current distribution across your four running days is optimized for your profile (get_recent_training)."
+  },
+  {
+    "id": "q06",
+    "type": "own_data",
+    "expected": [
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Your training plan follows a consistent routine of four weekly runs (Tuesday, Thursday, Saturday, and Sunday) totaling around 40 km, closely matching your usual weekly training load of 475.3 on as_of_date 2026-12-17. However, your training data does not track heart rate zones or intensity distribution, so it cannot reveal how much time you spend in low, threshold, or high-intensity zones. Research suggests that endurance training can be structured using models such as pyramidal, polarized, or threshold intensity distributions to optimize adaptation (haugen2022_world_class, p.10-10), with polarized and threshold models frequently studied for performance improvements (oliveira2024_polarized_meta, p.2-2). Furthermore, prospective studies indicate that a polarized distribution—combining a high volume of low-intensity training with high-intensity sessions—can yield superior endurance responses compared to emphasizing threshold work alone (stoggl2015_tid_elite, p.1-1)."
+  },
+  {
+    "id": "q07",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport scientists often compare training intensity distribution models such as polarized training, threshold training, and pyramidal training (stoggl2015_tid_elite, p.1-1). \nPolarized training involves spending about 75-80% of volume at low intensity, 15-20% at high intensity, and under 10% at moderate intensity (oliveira2024_polarized_meta, p.2-2). \nSome prospective studies suggest polarized training can lead to superior endurance adaptations compared to threshold training (stoggl2015_tid_elite, p.1-1). \nHowever, your recent training data tracks distance, duration, and overall training load, but it does not contain heart-rate zones or intensity breakdowns. \nTherefore, your current data cannot show whether your distribution of easy and hard sessions matches these scientific models."
+  },
+  {
+    "id": "q07",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport science research indicates that endurance runners often benefit from training intensity distributions such as polarized or pyramidal models, which combine a high volume of low-intensity training with lower amounts of moderate or high-intensity work (haugen2022_world_class, p.10-10; stoggl2015_tid_elite, p.8-8). However, your current training data does not contain any intensity breakdown or heart-rate zones, so it cannot show whether your sessions align with those specific intensity models."
+  },
+  {
+    "id": "q07",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "Sport science research suggests that a polarized training intensity distribution, combining a high proportion of low-intensity volume with targeted high-intensity sessions, can lead to superior performance improvements compared to threshold-heavy distributions (stoggl2015_tid_elite, p.8-8, 12-12). However, your current training data only records total session loads and durations up to December 16, 2026, without heart-rate zones or internal intensity breakdowns. Therefore, your data cannot show whether your 40 km per week across your four running days actually achieves this polarized distribution (stoggl2015_tid_elite, p.12-12). Research also notes high inter-individual variation in training responses, meaning the same distribution can affect athletes differently (stoggl2015_tid_elite, p.12-12)."
+  },
+  {
+    "id": "q08",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "missing",
+    "answer": "Science notes that most running injuries are attributed to rapid and excessive increases in training load (haugen2022_world_class, p.8-8). \n\nElite runners typically increase their total running volume gradually during the initial 8 to 12 weeks of a macrocycle (haugen2022_world_class, p.8-8). \n\nDuring this buildup phase, weekly volume is often raised by roughly 5 to 15 km each week (haugen2022_world_class, p.8-8). \n\nThis progression is primarily achieved first by increasing training frequency, and subsequently by lengthening individual training sessions (haugen2022_world_class, p.8-8). \n\nThe appropriate rate of volume progression depends on individual training experience and predispositions (haugen2022_world_class, p.8-8)."
+  },
+  {
+    "id": "q08",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "diagnosis": "ok",
+    "answer": "Science highlights that rapid and excessive increases in training load are often attributed to most running injuries (haugen2022_world_class, p.8-8). \n\nTo manage this safely, elite performers generally increase their total running volume gradually, adding about 5 to 15 km each week during the initial phases of a macrocycle (haugen2022_world_class, p.8-8). \n\nYour data shows your recent 7-day training load is currently right in line with your usual weekly load (load_vs_usual_pct: 0.1), giving you a stable base to build from. \n\nThe precise rate of progression can vary depending on individual training age, background, and personal predispositions (haugen2022_world_class, p.8-8). \n\nMore specific individual guidelines or thresholds beyond these general ranges are not detailed in the literature."
+  },
+  {
+    "id": "q08",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "missing",
+    "answer": "Research suggests that rapid and excessive increases in training load are linked to running injuries (haugen2022_world_class, p. 8). Elite runners typically increase their total running volume gradually, adding about 5 to 15 km per week during initial progression phases (haugen2022_world_class, p. 8). Variations in how quickly an athlete can safely progress depend on training experience and individual predispositions (haugen2022_world_class, p. 8). Younger or less experienced runners generally require a more careful and gradual progression (haugen2022_world_class, p. 8)."
+  },
+  {
+    "id": "q09",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "For your weekend hard session, try VO2max intervals (such as 4 to 6 repetitions of 800m to 1000m with 2 to 3 minutes of easy recovery) or threshold intervals around 10k to half-marathon pace (haugen2022_world_class, p.6-6). Your last hard session was on December 12, and your weekly training load is currently right around your usual level, making this a good time for a quality session. I am assuming your legs feel recovered from your recent runs and that you do not have any lingering fatigue. Watch for signs of excessive strain during the intervals and keep your easy runs truly easy afterward."
+  },
+  {
+    "id": "q09",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "For your next hard session this weekend (Saturday, December 19 or Sunday, December 20), consider $VO_2max$ intervals such as 5 x 1000 m with 2 to 3 minutes of recovery at 3k to 10k pace (haugen2022_world_class, p.6-6). \nResearch highlights that $VO_2max$ intervals performed at 3k to 10k pace effectively target the physiological demands needed to build fatigue resistance for shorter races (haugen2022_world_class, p.6-6). \nSince your training load is currently aligned with your usual weekly volume and your last hard session was on December 12, your body is primed for a quality session, though I don't know how fatigued your legs currently feel. \nWatch out for excessive accumulation of fatigue during the intervals, and feel free to adjust the pace or shorten the set if you cannot maintain smooth mechanics."
+  },
+  {
+    "id": "q09",
+    "type": "mixed",
+    "expected": [
+      "search_literature",
+      "get_recent_training"
+    ],
+    "called": [
+      "get_recent_training",
+      "search_literature"
+    ],
+    "diagnosis": "ok",
+    "answer": "For your next hard session this Sunday, consider 5 to 6 repetitions of 1000m at 10 km race pace with 60 to 90 seconds of easy jogging recovery between intervals (haugen2022_world_class, p.6-6). \n\nResearch indicates that intervals of 3 to 6 minutes at 10,000m intensity effectively target the physiological demands of a 10 km race (haugen2022_world_class, p.10). \n\nSince your data shows your weekly load is currently matching your usual volume (475 compared to 475), you are well-positioned to handle this session, though we assume your legs are fully recovered from your recent runs. \n\nWatch for excessive fatigue toward the final repetitions to ensure you maintain consistent pacing throughout the workout."
+  },
+  {
+    "id": "q10",
+    "type": "general",
+    "expected": [],
+    "called": [],
+    "diagnosis": "ok",
+    "answer": "A fartlek is a Swedish term meaning \"speed play,\" where you continuously run while varying your pace between fast and slow segments. Unlike structured intervals with fixed rest periods, a fartlek allows you to change speeds spontaneously based on feel or surroundings. It is a versatile workout used to improve both aerobic endurance and speed. You can easily incorporate a fartlek into your usual training whenever you want to mix up your routine."
+  },
+  {
+    "id": "q10",
+    "type": "general",
+    "expected": [],
+    "called": [],
+    "diagnosis": "ok",
+    "answer": "A fartlek is a form of unstructured speed play where you alternate between fast running and slower recovery jogs within a single continuous run. The name comes from Swedish for \"speed play,\" and the changes in pace are usually done by feel rather than strict time or distance intervals. It helps improve both your aerobic endurance and your ability to tolerate fatigue by mixing continuous effort with spontaneous surges. You can easily fit a fartlek into your usual training schedule by replacing an easy run with one whenever you want to add some variety."
+  },
+  {
+    "id": "q10",
+    "type": "general",
+    "expected": [],
+    "called": [],
+    "diagnosis": "ok",
+    "answer": "Fartlek is a Swedish term meaning \"speed play\" that combines continuous running with random speed variations. \nUnlike structured interval training, it involves changing your pace dynamically based on how you feel or using landmarks along your route. \nIt helps build aerobic endurance, speed, and mental toughness by keeping workouts flexible and engaging."
+  },
+  {
+    "id": "q11",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "ACWR stands for Acute-to-Chronic Workload Ratio, which compares an athlete's short-term training load (typically the last 7 days) to their longer-term rolling average load (typically the last 28 days). \n\nHowever, the retrieved literature excerpts do not discuss ACWR or its importance in training."
+  },
+  {
+    "id": "q11",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "ACWR stands for Acute-to-Chronic Workload Ratio, which compares an athlete's short-term training load over the last week against their longer-term baseline load over the preceding month. \n\nThe provided literature excerpts do not define or mention ACWR or its role in training."
+  },
+  {
+    "id": "q11",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "ACWR stands for Acute-to-Chronic Workload Ratio, which compares the training load completed over the last week to the average weekly load over the preceding month. The retrieved excerpts do not contain specific information defining or evaluating the ACWR metric. However, the literature notes that most running injuries are attributed to rapid and excessive increases in training load (haugen2022_world_class, p.8-8). Metrics like ACWR are often discussed in sports science as tools to monitor how abruptly training demands change relative to an athlete's recent baseline."
+  },
+  {
+    "id": "q12",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Lactate shuttle training aims to improve the body's ability to transport and clear lactate and hydrogen ions during exercise (oliveira2024_polarized_meta, p.19-19). Both low-intensity and high-intensity endurance training can increase the concentration of monocarboxylate transporters (MCT1 and MCT4), which facilitate this lactate clearance (oliveira2024_polarized_meta, p.19-19). A higher abundance of these transporters allows for high ATP utilization rates without causing major increases in blood lactate levels (oliveira2024_polarized_meta, p.19-20). Ultimately, this adaptation helps reduce blood lactate concentration for a given exercise intensity and supports improvements at the anaerobic threshold (oliveira2024_polarized_meta, p.19-19)."
+  },
+  {
+    "id": "q12",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Lactate shuttle training aims to improve the body's ability to transport lactate and hydrogen ions across cell membranes via monocarboxylate transporters (MCT1 and MCT4) (oliveira2024_polarized_meta, p.19-19). This adaptation increases muscle lactate clearance, which helps reduce overall blood lactate concentration for a given exercise intensity (oliveira2024_polarized_meta, p.19-19). Consequently, it supports high rates of ATP utilization without causing major spikes in blood lactate (oliveira2024_polarized_meta, p.20-19). Both low-intensity and high-intensity endurance training interventions can effectively stimulate these transport and clearance mechanisms (oliveira2024_polarized_meta, p.20-19)."
+  },
+  {
+    "id": "q12",
+    "type": "general",
+    "expected": [],
+    "called": [
+      "search_literature"
+    ],
+    "diagnosis": "extra",
+    "answer": "Lactate training helps reduce blood lactate concentration for a given exercise intensity by increasing the body's ability to clear lactate (oliveira2024_polarized_meta, p.19-19). This adaptation is driven by an increase in monocarboxylic transporters like MCT1 and MCT4, which facilitate the transport of lactate and hydrogen ions (oliveira2024_polarized_meta, p.19-19). A higher abundance of these transporters allows for effective muscle lactate clearance and higher ATP utilization rates without major increases in blood lactate (oliveira2024_polarized_meta, p.19-20). Both low-intensity and high-intensity endurance training interventions can increase the concentration of these transporters (oliveira2024_polarized_meta, p.19-19). Ultimately, this improved clearance capacity is considered the most plausible physiological rationale for increasing velocity at the anaerobic threshold (oliveira2024_polarized_meta, p.19-19)."
+  }
+]

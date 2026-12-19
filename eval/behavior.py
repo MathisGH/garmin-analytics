@@ -43,6 +43,7 @@ def run_behavior_eval(cases: list[dict], n_runs: int = 3) -> list[dict]:
                 "type": case["type"],
                 "expected": case["expected_tools"],
                 "called": called,
+                "steps": steps,
                 "diagnosis": compare_tools(case["expected_tools"], called),
                 "answer": text,
             })
