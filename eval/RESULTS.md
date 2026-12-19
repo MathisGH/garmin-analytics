@@ -46,3 +46,51 @@ Date: 2026-12-17
 - Questions are paraphrased on purpose, which favours embeddings over keyword search.
 - The page-overlap criterion favours longer chunks, so a chunk-size ablation will need a stricter criterion (the chunk must contain the evidence).
 - Table chunks (Oliveira, Stöggl) are unreadable in the cleaned text and are still in the index: planned ablation.
+
+
+## Agent behaviour (tool routing and citations)
+
+Date: 2026-12-19. Model: `gemini-3.5-flash-lite`. 12 hand-written cases (3 per type), 3 runs each (36 runs).
+
+### Labelling rule (written after a first run, see limitations)
+
+A tool is *required* when the answer depends on it and *forbidden* when it is useless or misleading.
+
+| Type | Required | Forbidden |
+|---|---|---|
+| research | `search_literature` | `get_recent_training` |
+| own_data | `get_recent_training` | none |
+| mixed | both | none |
+| general | none | both |
+
+### Routing
+
+| Type | OK runs |
+|---|---|
+| research | 9/9 |
+| own_data | 9/9 |
+| mixed | 6/9 |
+| general | 3/9 |
+| **Total** | **27/36** |
+
+- q08 ("how much can I increase my training load"): `get_recent_training` is never called (3/3), although the prompt asks for it.
+- q11 and q12 (general definitions): `search_literature` is called (3/3). The answers of q11 say honestly that the excerpts do not cover the topic.
+- A first run used exact-set labels (22/36). The two scores are not comparable: labels were changed after seeing the first run, and the first run was not re-scored.
+
+### Citations (automatic check)
+
+Every cited `(source, pages)` pair must be among the results returned by the logged `search_literature` queries.
+
+| Run | Citations | Invalid | Searched without citing |
+|---|---|---|---|
+| Before 3 prompt rules | 74 | 6 (q11, q12: `p.8-10`, `p.1-12`, `p.20-19`) | 3 (2 were false positives) |
+| After | 86 | 2 (q11, `p.8-10`) | 1 (q11) |
+
+Runs are non-deterministic and there are only 3 per case: the improvement cannot be attributed with certainty to the prompt rules.
+
+### Limitations
+
+- The check validates the *format* of citations, not their *content*. Examples seen by reading the answers: q02 attributes a body-mass loss to polarized training, whereas the source (Stöggl 2015, p.12) refers to condensed high-intensity training over 9 weeks; q12 presents a passage on lactate transporters as the definition of "lactate shuttle training", a topic absent from the corpus.
+- Content faithfulness would be measured at scale with an LLM judge calibrated on a small hand-labelled set; not done here.
+- 12 cases and 3 runs: differences of one or two runs are noise (q06 and q08 changed between runs before the relabelling).
+- Tool-routing cases depend on the tools, not on the articles: add 3 to 4 cases per new tool.
