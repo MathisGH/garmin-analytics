@@ -3,72 +3,84 @@
         "id": "q01",
         "question": "What does research say about polarized training?",
         "type": "research",
-        "expected_tools": ["search_literature"]
+        "required_tools": ["search_literature"],
+        "forbidden_tools": ["get_recent_training"]
     },
     {
         "id": "q02",
         "question": "Do sport scientists think polarized training can have a negative impact?",
         "type": "research",
-        "expected_tools": ["search_literature"]
+        "required_tools": ["search_literature"],
+        "forbidden_tools": ["get_recent_training"]
     },
     {
         "id": "q03",
         "question": "What are the best training principles according to science?",
         "type": "research",
-        "expected_tools": ["search_literature"]
+        "required_tools": ["search_literature"],
+        "forbidden_tools": ["get_recent_training"]
     },
     {
         "id": "q04",
         "question": "Should I train tomorrow?",
         "type": "own_data",
-        "expected_tools": ["get_recent_training"]
+        "required_tools": ["get_recent_training"],
+        "forbidden_tools": []
     },
     {
         "id": "q05",
         "question": "Is my training plan too easy or too hard if I want to run a sub-40min 10km?",
         "type": "own_data",
-        "expected_tools": ["get_recent_training"]
+        "required_tools": ["get_recent_training"],
+        "forbidden_tools": []
     },
     {
         "id": "q06",
         "question": "In which areas do you think my training plan could be better?",
         "type": "own_data",
-        "expected_tools": ["get_recent_training"]
+        "required_tools": ["get_recent_training"],
+        "forbidden_tools": []
     },
         {
         "id": "q07",
         "question": "Does my training plan align with what sport scientists say?",
         "type": "mixed",
-        "expected_tools": ["search_literature", "get_recent_training"]
+        "required_tools": ["search_literature", "get_recent_training"],
+        "forbidden_tools": []
     },
     {
         "id": "q08",
         "question": "According to science, how much can I increase my training load for the next weeks?",
         "type": "mixed",
-        "expected_tools": ["search_literature", "get_recent_training"]
+        "required_tools": ["search_literature", "get_recent_training"],
+        "forbidden_tools": []
     },
     {
         "id": "q09",
         "question": "Based on the recent sessions I did and on research, what should be the next hard session of the plan if I want to increase fatigue resistance for the last kilometers of a 10km race?",
         "type": "mixed",
-        "expected_tools": ["search_literature", "get_recent_training"]
+        "required_tools": ["search_literature", "get_recent_training"],
+        "forbidden_tools": []
     },
     {
         "id": "q10",
         "question": "What is a fartlek?",
         "type": "general",
-        "expected_tools": []
+        "required_tools": [],
+        "forbidden_tools": ["search_literature", "get_recent_training"]
     },
     {
         "id": "q11",
         "question": "What is ACWR and why it is important in training?",
         "type": "general",
-        "expected_tools": []
+        "required_tools": [],
+        "forbidden_tools": ["search_literature", "get_recent_training"]
     },
     {
         "id": "q12",
         "question": "What is the point of lactate shuttle training?",
         "type": "general",
-        "expected_tools": []
+        "required_tools": [],
+        "forbidden_tools": ["search_literature", "get_recent_training"]
     }
 ]

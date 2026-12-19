@@ -13,22 +13,18 @@ from pathlib import Path
 from src.coach.agent import ask_coach
 
 
-def compare_tools(expected: list[str], called: list[str]) -> str:
-    """"""
-    expected_set = set(expected)
+def compare_tools(required: list[str], forbidden: list[str], called: list[str]) -> str:
+    """Return 'ok', 'missing' (a required tool was not called), 'forbidden' (a forbidden tool was called) or 'both'."""
     called_set = set(called)
-
-    missing = expected_set - called_set
-    extra = called_set - expected_set
-
-    if not missing and not extra:
-        return "ok"
-    if missing and not extra:
-        return "missing"
-    if not missing and extra:
-        return "extra"
-    else:
+    missing = set(required) - called_set
+    forbidden_used = set(forbidden) & called_set
+    if missing and forbidden_used:
         return "both"
+    if missing:
+        return "missing"
+    if forbidden_used:
+        return "forbidden"
+    return "ok"
 
 
 def run_behavior_eval(cases: list[dict], n_runs: int = 3) -> list[dict]:
@@ -41,10 +37,10 @@ def run_behavior_eval(cases: list[dict], n_runs: int = 3) -> list[dict]:
             runs.append({
                 "id": case["id"],
                 "type": case["type"],
-                "expected": case["expected_tools"],
+                "required": case["required_tools"],
                 "called": called,
                 "steps": steps,
-                "diagnosis": compare_tools(case["expected_tools"], called),
+                "diagnosis": compare_tools(case["required_tools"], case["forbidden_tools"], called),
                 "answer": text,
             })
         print(f"case {case['id']} done")  # progress: this takes a few minutes
@@ -52,11 +48,10 @@ def run_behavior_eval(cases: list[dict], n_runs: int = 3) -> list[dict]:
 
 
 if __name__ == "__main__":
-    assert compare_tools(["a"], ["a"]) == "ok"
-    assert compare_tools(["a", "b"], ["a"]) == "missing"
-    assert compare_tools([], ["a"]) == "extra"
-    assert compare_tools(["a"], ["b"]) == "both"
-    assert compare_tools(["a"], ["a", "a"]) == "ok"
+    assert compare_tools(["a"], [], ["a"]) == "ok"
+    assert compare_tools(["a"], [], []) == "missing"
+    assert compare_tools([], ["a"], ["a"]) == "forbidden"
+    assert compare_tools(["a"], ["b"], ["b"]) == "both"
 
     cases = json.loads(Path("eval/behavior_cases.json").read_text(encoding="utf-8"))
     runs = run_behavior_eval(cases)

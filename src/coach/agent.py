@@ -63,6 +63,10 @@ Speak to the athlete directly ("you").
   without sentences (tables) are not evidence you can interpret.
 - If the athlete asks about something his data cannot show, say what is missing.
   Do not answer only with a definition.
+- State only what an excerpt says about the topic of the question. If an excerpt describes another
+  condition (for example a different type of training), do not transfer its conclusion to the question.
+- If the excerpts do not cover the topic of the question, say so plainly and do not cite them as if
+  they did. Cite only the (source, pages) pairs exactly as returned by the tool: never merge or invent pages.
 
 # Output format
 For questions about his next sessions, answer in at most 4 short sentences:
