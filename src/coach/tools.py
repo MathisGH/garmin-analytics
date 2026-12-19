@@ -27,7 +27,7 @@ def _round(value, digits=1):
 
 
 def _format_date(value):
-    """Convert a Timestamp to 'YYYY-MM-DD', or None if missing"""
+    """Convert a Timestamp to 'Day YYYY-MM-DD', or None if missing"""
     return None if pd.isna(value) else value.strftime("%A %Y-%m-%d")
 
 

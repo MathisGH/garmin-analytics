@@ -13,18 +13,18 @@ Date: 2026-12-17
 
 ## Rank of the first correct result
 
-| Question | Embeddings | BM25 |
-|---|---|---|
-| q01 | 1 | 4 |
-| q02 | 1 | 5 |
-| q03 | 1 | not in top 20 |
-| q04 | 1 | 2 |
-| q05 | 2 | 10 |
-| q06 | 1 | 17 |
-| q07 | 2 | 1 |
-| q08 | 2 | 3 |
-| q09 | 1 | 10 |
-| q10 | 1 | 3 |
+| Question | Embeddings | BM25 (naive) | BM25 (without stop words) |
+|---|---|---| --- |
+| q01 | 1 | 4 | 2 |
+| q02 | 1 | 5 | 3 |
+| q03 | 1 | not in top 20 | 12 |
+| q04 | 1 | 2 | 1 |
+| q05 | 2 | 10 | not in top 20 |
+| q06 | 1 | 17 | 9 |
+| q07 | 2 | 1 | 3 |
+| q08 | 2 | 3 | 1 |
+| q09 | 1 | 10 | 6 |
+| q10 | 1 | 3 | 3 |
 
 ## Metrics (counts out of 10 questions)
 
@@ -38,7 +38,7 @@ Date: 2026-12-17
 
 - Embeddings are better than or equal to BM25 on 9 questions out of 10. The only exception is q07, whose wording shares exact terms with the passage ("10 km", "polarized", "threshold"), the case where keyword search works well.
 - q03 ("benefits of low intensity training") is not found by BM25 at all: question and passage share almost no words.
-- Without stop words: gives better results for 7, worth for 3
+- Removing stop words gives better results for 7 questions, worse for 3 questions.
 
 ## Limitations
 
