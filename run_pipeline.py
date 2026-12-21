@@ -2,8 +2,8 @@
 run_pipeline.py -- daily update of the Garmin project.
 
 Goal: chain the update steps (extract new Garmin days, extract new activities,
-refresh the anomaly scores, refresh the sleep analysis) so a scheduler can run
-them unattended.
+refresh the anomaly scores, update the training data, refresh the sleep analysis)
+so a scheduler can run them unattended.
 
 How: each step runs as its own process (the same commands I used by hand),
 in order, from the project root. Output goes to logs/pipeline.log. The
@@ -17,6 +17,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import TextIO
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 LOG_PATH = PROJECT_ROOT / "logs" / "pipeline.log"
@@ -32,8 +33,8 @@ STEPS = [
 ]
 
 
-def run_step(name, command, log_file):
-    """Run one step, write its output to the log, return True if it succeeded"""
+def run_step(name: str, command: list[str], log_file: TextIO) -> bool:
+    """Run one pipeline step as a subprocess, log its output, and return True if it exited with code 0."""
     log_file.write(f"\n=== {name} -- started {datetime.now():%Y-%m-%d %H:%M:%S} ===\n")
     log_file.flush()  # write our lines before the child process writes its own
 
@@ -53,12 +54,13 @@ def run_step(name, command, log_file):
     return result.returncode == 0
 
 
-def main():
+def main() -> int:
+    """Run all steps in order; return 0 if all succeed, 1 at the first failure."""
     LOG_PATH.parent.mkdir(exist_ok=True)
     with open(LOG_PATH, "a", encoding="utf-8") as log_file:
         log_file.write(f"\n##### Pipeline run {datetime.now():%Y-%m-%d %H:%M:%S} #####\n")
         for name, command in STEPS:
-            if not run_step(name, command, log_file): # If run_step returns 0 (False), then return 1
+            if not run_step(name, command, log_file):  # If run_step returns False -> stop the pipeline
                 log_file.write("Pipeline stopped: a step failed.\n")
                 return 1
         log_file.write("Pipeline finished: all steps OK.\n")
@@ -67,16 +69,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-
-
-
-
-
-
-
-
-
-
-
