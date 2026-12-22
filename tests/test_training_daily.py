@@ -15,11 +15,12 @@ import pandas as pd
 
 from src.database import create_schema, upsert_activities
 from src.training.daily import build_daily_training
+from pathlib import Path
 
 
 def make_db(tmp_path, activities, sleeps):
     """activities: list of (activity_id, 'YYYY-MM-DD', training_load); sleeps: list of (date, sleep_score)"""
-    db_path = str(tmp_path / "data" / "test.db")
+    db_path = Path(tmp_path) / "data" / "test.db"
     create_schema(db_path)
     records = [
         ({"activity_id": activity_id, "activity_type": "running",

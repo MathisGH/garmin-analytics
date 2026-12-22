@@ -16,8 +16,9 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 import pytest
-
+from pathlib import Path
 from src import database
+from pathlib import Path
 
 N_DAYS = 40
 START_DATE = date(2026, 1, 1)
@@ -38,7 +39,7 @@ SLEEP_COLUMNS = [
 @pytest.fixture
 def db_path(tmp_path): # tmp_path is given by pytest (a temporary file deleted after the test)
     """A fresh database with the schema created, for each test"""
-    path = str(tmp_path / "data" / "test.db")
+    path = Path(tmp_path) / "data" / "test.db"
     database.create_schema(path)
     return path
 
@@ -46,7 +47,7 @@ def db_path(tmp_path): # tmp_path is given by pytest (a temporary file deleted a
 @pytest.fixture
 def sleep_db_path(tmp_path):
     """Temporary database where the column values of day i equal 100 + i"""
-    path = str(tmp_path / "data" / "sleep_test.db")
+    path = Path(tmp_path) / "data" / "sleep_test.db"
     database.create_schema(path)
     for i in range(N_DAYS):
         day = (START_DATE + timedelta(days=i)).isoformat()
@@ -83,7 +84,7 @@ def _make_points(day, n_points, value):
 @pytest.fixture
 def anomaly_db_path(tmp_path):
     """Database with one complete day (288 points/metric) and one sparse day (50)"""
-    path = str(tmp_path / "data" / "anomaly_test.db")
+    path = Path(tmp_path) / "data" / "anomaly_test.db"
     database.create_schema(path)
     for day, n_points in ((ANOMALY_FULL_DAY, 288), (ANOMALY_SPARSE_DAY, 50)):
         database.ensure_daily_row(path, day)

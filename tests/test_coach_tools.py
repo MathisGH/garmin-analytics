@@ -10,11 +10,11 @@ import sqlite3
 
 from src.coach.tools import get_recent_training
 from src.database import create_schema, upsert_activities
-
+from pathlib import Path
 
 def make_db(tmp_path, activities, daily_dates):
     """activities: list of (activity_id, 'YYYY-MM-DD', training_load); daily_dates: extracted days"""
-    db_path = str(tmp_path / "data" / "test.db")
+    db_path = Path(tmp_path) / "data" / "test.db"
     create_schema(db_path)
     records = [
         ({"activity_id": activity_id, "activity_type": "running",
