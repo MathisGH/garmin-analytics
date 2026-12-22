@@ -1,7 +1,13 @@
 """
-model_autoencoder.py -- .
+model_autoencoder.py -- autoencoder architecture and training script for daily anomaly detection.
 
-Goal: Define and test the autoencoder architecture
+Goal: learn to reconstruct a normalized day (288 time steps x 4 channels). A day that
+is reconstructed badly (high error) is an anomaly candidate.
+
+How: GarminDataset wraps the day arrays for PyTorch; Autoencoder is a fully connected
+network (1152 -> 128 -> 16 -> 128 -> 1152). Run as a script, it trains 5 seeds for 40
+epochs on the train split of dataset_normalized_v2.npz and logs parameters, losses and
+weights in MLflow (experiment "autoencoder", tag version=v2).
 """
 
 import mlflow
@@ -10,18 +16,25 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+N_EPOCHS = 40
+BATCH_SIZE = 16
+LEARNING_RATE = 0.01
+SEEDS = 5
 
 class GarminDataset(torch.utils.data.Dataset):
-    def __init__(self, array):
+    """One item = one day, as a float32 tensor of shape (288, 4)."""
+    def __init__(self, array: np.ndarray) -> None:
         self.array = array
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.array)
-    def __getitem__(self, index):
+    
+    def __getitem__(self, index: int) -> torch.Tensor:
         return torch.from_numpy(self.array[index])
 
 
 class Autoencoder(torch.nn.Module):
+    """Compress a day (1152 values) to 16 numbers, then reconstruct it."""
     def __init__(self):
         super().__init__()
         self.encodeur = torch.nn.Sequential(
@@ -35,12 +48,14 @@ class Autoencoder(torch.nn.Module):
                     torch.nn.ReLU(),
                     torch.nn.Linear(128, 1152)
                 )
-    def forward(self, x):
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Reconstruct x. Input and output shape: (batch, 288, 4)."""
         embedding = self.encodeur(x)
         decoded = self.decodeur(embedding)
         result = decoded.view(-1, 288, 4)
-
         return result
+
 
 if __name__ == "__main__":
     data = np.load("data/dataset_normalized_v2.npz")
@@ -54,13 +69,13 @@ if __name__ == "__main__":
     mlflow.set_tracking_uri("sqlite:///mlflow.db") # mlflow ui --backend-store-uri sqlite:///mlflow.db
     mlflow.set_experiment("autoencoder")
 
-    garmin_dataset1_train = GarminDataset(train_array)
-    garmin_dataset1_eval = GarminDataset(eval_array)
+    train_dataset = GarminDataset(train_array)
+    eval_dataset = GarminDataset(eval_array)
 
-    garmin_dataloader1_train = DataLoader(dataset=garmin_dataset1_train, batch_size=16, shuffle=True)
-    garmin_dataloader1_eval = DataLoader(dataset=garmin_dataset1_eval, batch_size=16) # no shuffle needed for evaluation
+    train_dataloader = DataLoader(dataset=train_dataset, batch_size=BATCH_SIZE, shuffle=True)
+    eval_dataloader = DataLoader(dataset=eval_dataset, batch_size=BATCH_SIZE) # no shuffle needed for evaluation
 
-    for seed in [0, 1, 2, 3, 4]:
+    for seed in range(SEEDS):
         torch.manual_seed(seed)
         model = Autoencoder()
         loss_fn = torch.nn.MSELoss()
@@ -69,34 +84,34 @@ if __name__ == "__main__":
         with mlflow.start_run():
             mlflow.set_tag("version", "v2")
             mlflow.log_params({
-                "learning_rate": 0.001,
-                "batch_size": 16,
-                "n_epochs": 40,
+                "learning_rate": LEARNING_RATE,
+                "batch_size": BATCH_SIZE,
+                "n_epochs": N_EPOCHS,
                 "seed": seed,
                 "n_train_days": n_train_days,
                 "val_start": str(val_start)
             })
             # Model training
-            for epoch in range(40):
+            for epoch in range(N_EPOCHS):
                 total_loss = 0
-                for batch in garmin_dataloader1_train:
+                for batch in train_dataloader:
                     optimizer.zero_grad()
                     output = model(batch)
-                    loss  = loss_fn(batch, output)
+                    loss = loss_fn(batch, output)
                     loss.backward()
                     optimizer.step()
                     total_loss += loss.item()
-                train_loss = total_loss / len(garmin_dataloader1_train)
+                train_loss = total_loss / len(train_dataloader)
 
                 # Model evaluation
                 model.eval()
                 with torch.no_grad():
                     eval_loss = 0
-                    for batch in garmin_dataloader1_eval:
+                    for batch in eval_dataloader:
                         output = model(batch)
                         loss  = loss_fn(batch, output)
                         eval_loss += loss.item()
-                eval_loss = eval_loss / len(garmin_dataloader1_eval)
+                eval_loss = eval_loss / len(eval_dataloader)
 
                 print(f"eval loss -> {eval_loss}, and train loss -> {train_loss}")
 

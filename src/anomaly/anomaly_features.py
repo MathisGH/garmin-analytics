@@ -1,5 +1,5 @@
 """
-features.py -- turn raw SQLite timeseries into clean per-day matrices.
+anomaly_features.py -- turn raw SQLite timeseries into clean per-day matrices.
 
 Goal: for each date, produce a fixed-shape (288, 4) matrix (5-min grid x
 4 metrics), handling missing data and dropping days that are too
@@ -15,9 +15,17 @@ from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
+from pathlib import Path
+from src.database import DB_PATH
 
+MAX_MISSING_VALUES = 400  # I keep 400 for the moment, the results are OK with that
 
-def build_daily_matrix(dates_str, connection):
+def build_daily_matrix(dates_str: str, connection: sqlite3.Connection) -> pd.DataFrame | None:
+    """Return one day as a (288, 4) grid: 5-minute steps x (body_battery, heart_rate, respiration, stress).
+
+    Return None if the day has no data or too many missing values (more than 400 out of 1152).
+    Remaining gaps are linearly interpolated. dates_str format: 'YYYY-MM-DD'.
+    """
     timeseries_data = pd.read_sql_query(
         "SELECT * FROM timeseries_data WHERE date = (?) ORDER BY timestamp",
         con = connection,
@@ -39,20 +47,20 @@ def build_daily_matrix(dates_str, connection):
     df.index = pd.to_datetime(df.index, unit="ms")
     df_resampled = df.resample("5min").mean()
 
-    # 4. In order to have the good shape for the grid (Exactly 288 steps from 00:00 to 23:55)
+    # 3. In order to have the good shape for the grid (Exactly 288 steps from 00:00 to 23:55)
     day_start = pd.Timestamp(dates_str)
     fixed_grid = pd.date_range(start=day_start, periods=288, freq="5min")
     df_resampled = df_resampled.reindex(fixed_grid)
 
-    # 5. Quality filter
+    # 4. Quality filter
     # 288 rows * 4 columns = 1152 values. If more than 400 values are missing (~35%), we get rid of the entire day
     missing_count = df_resampled.isna().sum().sum()
     
-    if missing_count > 400: # I keep 400 for the moment, the results are OK with that
+    if missing_count > MAX_MISSING_VALUES:
         # print(f"Missing count:{missing_count} for date: {dates_str}")
         return None
 
-    # 6. INTERPOLATION (Inside and at the edges)
+    # 5. INTERPOLATION (Inside and at the edges)
     for col in expected_metrics:
         df_resampled[col] = (
             df_resampled[col]
@@ -60,12 +68,15 @@ def build_daily_matrix(dates_str, connection):
             .ffill()  # In case the last value is before 23:55
             .bfill()  # In case the first value is after 00:00
         )
-
     return df_resampled
 
 
-def build_dataset(start_date, end_date, db_path):
+def build_dataset(start_date: date, end_date: date, db_path: Path) -> tuple[np.ndarray, list[str]]:
+    """Stack the daily matrices from start_date (included) to end_date (excluded).
 
+    Return a float32 array of shape (n_days, 288, 4) and the matching 'YYYY-MM-DD' dates.
+    Days rejected by build_daily_matrix() are skipped.
+    """
     result = []
     current = start_date
     all_dates = []
@@ -83,7 +94,6 @@ def build_dataset(start_date, end_date, db_path):
     connection.close()
 
     final = np.stack(result, dtype=np.float32) # Conversion to float32, better for PyTorch
-
     return final, all_dates
 
 
@@ -91,22 +101,24 @@ def build_dataset(start_date, end_date, db_path):
 # ---Features for the scikit-learn model--- #
 # ----------------------------------------- #
 
-def build_tabular_features(array):
 
+def build_tabular_features(array: np.ndarray) -> np.ndarray:
+    """Summarize each day as 16 features: mean, std, min, max of each of the 4 channels.
+
+    array has shape (n_days, 288, 4); return shape (n_days, 16), blocks in that order.
+    """
     mean_vals = array.mean(axis=1)
     std_vals = array.std(axis=1)
     min_vals = array.min(axis=1)
     max_vals = array.max(axis=1)
 
     features = np.concatenate([mean_vals, std_vals, min_vals, max_vals], axis=1)
-
     return features
     
-
 
 if __name__ == "__main__":
     start_date = date(2026, 3, 1)
     end_date = date.today()
-    final, all_dates = build_dataset(start_date, end_date, "data/garmin_data.db")
+    final, all_dates = build_dataset(start_date, end_date, DB_PATH)
 
     print(final.shape)

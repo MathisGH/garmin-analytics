@@ -1,11 +1,13 @@
 """
-update_scores.py -- update the JSON score file (locally and in the S3 bucket)
+update_scores.py -- update the JSON score file, locally and in the S3 bucket.
 
-Goal: refresh scores_precomputed.json with all currently
-extracted days, using the frozen models and normalization stats (no
-retraining, no train/val split)
+Goal: refresh scores_precomputed.json with all currently extracted days, using the
+frozen models and normalization stats (no retraining, no train/val split).
 
-How: 
+How: rebuilds the raw matrices of all days from SQLite, scores them with the frozen
+Isolation Forest and autoencoder (run ids from precompute_scores.py) using the saved
+train mean/std, writes the JSON via score_day(), then republish() sends it to S3 and
+forces the Lambda to reload it.
 """
 
 import json
@@ -29,7 +31,11 @@ S3_BUCKET = "garmin-anomaly-mathisdurand-2026"
 S3_KEY = "scores_precomputed.json"
 LAMBDA_FUNCTION_NAME = "garmin-anomaly-api"
 
-def republish():
+def republish() -> None:
+    """Upload the local score file to S3, then change a Lambda environment variable to force a cold start.
+
+    api.py reads the JSON only at import time, so the Lambda must restart to serve the new file.
+    """
     s3_client = boto3.client("s3")
     s3_client.upload_file(OUTPUT_PATH, S3_BUCKET, S3_KEY)
     print(f"Uploaded {OUTPUT_PATH} to s3://{S3_BUCKET}/{S3_KEY}")
@@ -80,8 +86,8 @@ if __name__ == "__main__":
     with torch.no_grad():
         scores_ae_global, scores_ae_channel = [], []
         for batch in garmin_dataloader:
-            sortie = ae_module(batch)
-            loss = loss_fn(batch, sortie)
+            output = ae_module(batch)
+            loss = loss_fn(batch, output)
             scores_ae_global.extend(loss.mean(dim=(1, 2)).tolist())
             scores_ae_channel.extend(loss.mean(dim=1).tolist())
         scores_ae_global = np.array(scores_ae_global)
@@ -97,7 +103,7 @@ if __name__ == "__main__":
     results = {}
     for i, day_date in enumerate(dates_full):
         results[str(day_date)] = score_day(
-            i, day_date, score_if_full, scores_ae_global,
+            i, score_if_full, scores_ae_global,
             scores_ae_channel, z_scores_full, raw_real_full
         )
 

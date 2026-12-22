@@ -27,7 +27,7 @@ RUN_ID_IF_V2 = "c6e17ccc7c764efa823e3f54370c606a"
 RUN_ID_AE_V1 = "1b87381d170a4d1ea7fbee74358b19c3"
 
 
-def load_ae(run_id):
+def load_ae(run_id: str) -> Autoencoder:
     """Rebuild an Autoencoder from the state_dict saved in the MLflow run"""
     model = Autoencoder()
     model.load_state_dict(mlflow.pytorch.load_state_dict(f"runs:/{run_id}/model_state_dict"))
@@ -35,8 +35,8 @@ def load_ae(run_id):
     return model
 
 
-def score_ae(model, array):
-    """One reconstruction error per day: mean over time and channels (dims 1 and 2), dim 0 = day"""
+def score_ae(model: Autoencoder, array: np.ndarray) -> np.ndarray:
+    """One reconstruction error per day (shape (n_days,)): MSE averaged over time and channels."""
     loss_fn = torch.nn.MSELoss(reduction="none")
     loader = DataLoader(GarminDataset(array), batch_size=16)
     scores = []
@@ -47,21 +47,21 @@ def score_ae(model, array):
     return np.array(scores)
 
 
+def rho(a: np.ndarray, b: np.ndarray) -> float:
+        """Spearman rank correlation between two score arrays."""
+        return spearmanr(a, b)[0]
+
+
 if __name__ == "__main__":
     mlflow.set_tracking_uri("sqlite:///mlflow.db")  # mlflow ui --backend-store-uri sqlite:///mlflow.db
     mlflow.set_experiment("models_comparison")
 
     data_v1 = np.load("data/dataset_normalized_v1.npz")
     data_v2 = np.load("data/dataset_normalized_v2.npz")
-    print(data_v1.files)
-    print(data_v2.files)
 
     dates_val = data_v2["dates_val"]
     # the v2 validation days must be unseen by v1
     assert dates_val[0] > data_v1["dates_train"][-1], "v2 val overlaps v1 train"
-
-    # are the tabular features raw or z-scored?
-    print("features_val v2: mean", data_v2["features_val"].mean(), "std", data_v2["features_val"].std())
 
     val_v2 = data_v2["val"]
     raw = val_v2 * data_v2["std"] + data_v2["mean"]  # back to real units
@@ -72,6 +72,7 @@ if __name__ == "__main__":
     print("mean per channel, v1 norm:", val_v1.mean(axis=(0, 1)))
 
     ae_v2_ids = mlflow.search_runs(experiment_names=["autoencoder"], filter_string="tags.version = 'v2'")["run_id"].tolist()
+    assert len(ae_v2_ids) == 5
     print("AE v2 runs:", len(ae_v2_ids))
 
     # AE v2: one score per day for each of the 5 seeds
@@ -89,12 +90,8 @@ if __name__ == "__main__":
     score_if_v1 = mlflow.sklearn.load_model(f"runs:/{RUN_ID_IF_V1}/model").score_samples(features_val)
     score_if_v2 = mlflow.sklearn.load_model(f"runs:/{RUN_ID_IF_V2}/model").score_samples(features_val)
 
-
     # Higher = more abnormal for every score (the IF score is flipped)
     abnormal_if_v1, abnormal_if_v2 = -score_if_v1, -score_if_v2
-
-    def rho(a, b):
-        return spearmanr(a, b)[0]
 
     metrics = {
         "val_loss_ae_v1": score_ae_v1.mean(),
