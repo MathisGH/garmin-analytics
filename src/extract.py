@@ -12,8 +12,11 @@ and upserts them.
 """
 
 from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
 
 import pandas as pd
+from garminconnect import Garmin
 
 from src.database import (
     METRIC_BODY_BATTERY,
@@ -79,8 +82,17 @@ ACTIVITY_FIELD_MAP = {
 }
 
 
-def extract_day(client, db_path, day_date):
-    """Fetch and store all retained metrics for one day (format: 'YYYY-MM-DD')"""
+def _to_epoch_ms(iso_str: str) -> int:
+    """Convert an ISO timestamp string (GMT) to milliseconds since the Unix epoch."""
+    return int(pd.Timestamp(iso_str).timestamp() * 1000)
+
+
+def extract_day(client: Garmin, db_path: Path, day_date: str) -> None:
+    """Fetch one day from Garmin and store it in the database.
+
+    Writes the daily summary fields and the timeseries, then flags the day as
+    extracted. day_date format: 'YYYY-MM-DD'.
+    """
     ensure_daily_row(db_path, day_date)
     total_points = 0
 
@@ -115,8 +127,6 @@ def extract_day(client, db_path, day_date):
             "awake_sleep_seconds": daily_sleep.get("awakeSleepSeconds"),
             "body_battery_change": sleep_data.get("bodyBatteryChange"),
         })
-        def _to_epoch_ms(iso_str):
-            return int(pd.Timestamp(iso_str).timestamp() * 1000)
 
         total_points += insert_timeseries(
             db_path, day_date, METRIC_SLEEP_MOVEMENT,
@@ -176,12 +186,12 @@ def extract_day(client, db_path, day_date):
         "t", "v",
     )
 
-    update_daily_summary(db_path, day_date, {"extracted": 1}) # acting like a flag to detect updated lines
+    update_daily_summary(db_path, day_date, {"extracted": 1})  # flag the day as fully extracted (read by is_day_already_extracted)
 
     print(f"Extracted {day_date}: daily summary updated, {total_points} timeseries points")
 
 
-def _map_activity(raw):
+def _map_activity(raw: dict[str, Any]) -> dict[str, Any]:
     """Turn one raw Garmin activity dict into a {column: value} dict for the activities table"""
     fields = {column: raw.get(garmin_key) for column, garmin_key in ACTIVITY_FIELD_MAP.items()}
 
@@ -197,7 +207,7 @@ def _map_activity(raw):
     return fields
 
 
-def extract_activities(client, db_path, start_date=None, end_date=None):
+def extract_activities(client: Garmin, db_path: Path, start_date: str | None = None, end_date: str | None = None) -> int:
     """Fetch and store the activities between two dates (format: 'YYYY-MM-DD').
     By default: from a few days before the last stored activity (or from FIRST_ACTIVITY_DATE
     on an empty table) up to today. Safe to re-run: existing activities are updated, not duplicated.

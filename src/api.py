@@ -1,10 +1,10 @@
 """
-api.py -- API serving the anomaly scores and the sleep analysis of the Garmin web app.
+api.py -- API serving the anomaly scores, sleep and training analysis of the Garmin web app.
 
 Goal: let the frontend explore anomaly scores and training (activities) per day and sleep nights (scores,
 explanations, model comparison) without computing anything at request time.
 
-How: FastAPI app. The data is precomputed offline (scores_precomputed.json, 
+How: FastAPI app. The data is precomputed offline (scores_precomputed.json,
 sleep_precomputed.json and training_precomputed.json stored in AWS S3) and
 read ONCE at import time: from S3 when running on AWS Lambda, from the
 local data/ folder when GARMIN_LOCAL=1 (local development). On Lambda,
@@ -25,7 +25,7 @@ app = FastAPI()
 ######## adding the CORS headers for the Lambda response to the browser
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  # Wide open is acceptable: read-only (GET) API serving precomputed data only
     allow_methods=["GET"],
     allow_headers=["*"],
 )
@@ -36,6 +36,7 @@ ANOMALY_KEY = "scores_precomputed.json"
 SLEEP_KEY = "sleep_precomputed.json"
 TRAINING_KEY = "training_precomputed.json"
 USE_LOCAL = os.environ.get("GARMIN_LOCAL") == "1"
+NIGHT_LIST_FIELDS = ("date", "sleep_score", "predicted_score", "sleep_time_seconds", "stages_valid")
 
 
 def load_json(key: str) -> dict:
@@ -49,32 +50,32 @@ def load_json(key: str) -> dict:
     return json.loads(response["Body"].read())
 
 
-data = load_json(ANOMALY_KEY)
+anomaly_data = load_json(ANOMALY_KEY)
 sleep_data = load_json(SLEEP_KEY)
 sleep_nights = {night["date"]: night for night in sleep_data["nights"]}  # lookup by date
 training_data = load_json(TRAINING_KEY)
 training_days = training_data["days"]
 
-NIGHT_LIST_FIELDS = ("date", "sleep_score", "predicted_score", "sleep_time_seconds", "stages_valid")
-
 
 ########## Anomaly detection ##########
 
-@app.get("/days/{day_date}")  # Date format : YYYY-MM-DD
+@app.get("/days/{day_date}")  # Date format: YYYY-MM-DD
 def get_data(day_date: str) -> dict:
-    if day_date not in data:
+    """Return the anomaly scores of one day, or 404 if the date is unknown."""
+    if day_date not in anomaly_data:
         raise HTTPException(status_code=404, detail=f"No data for {day_date}")
-    return data[day_date]
+    return anomaly_data[day_date]
 
 
 @app.get("/days")
 def list_days() -> dict:
+    """Return the two anomaly scores (Isolation Forest and autoencoder) of every day."""
     return {
         day: {
             "score_if": entry["score_if"],
             "score_ae_global": entry["score_ae_global"],
         }
-        for day, entry in data.items()
+        for day, entry in anomaly_data.items()
     }
 
 
@@ -87,12 +88,12 @@ def sleep_summary() -> dict:
 
 
 @app.get("/sleep/nights")
-def list_nights() -> list:
+def list_nights() -> list[dict]:
     """Light list of all nights (for the overview chart / date picker)"""
     return [{field: night[field] for field in NIGHT_LIST_FIELDS} for night in sleep_data["nights"]]
 
 
-@app.get("/sleep/nights/{night_date}")  # Date format : YYYY-MM-DD
+@app.get("/sleep/nights/{night_date}")  # Date format: YYYY-MM-DD
 def get_night(night_date: str) -> dict:
     """Full detail of one night: stages, feature values and contribution of each feature"""
     if night_date not in sleep_nights:
@@ -100,20 +101,22 @@ def get_night(night_date: str) -> dict:
     return sleep_nights[night_date]
 
 
-
 ########## Training ##########
 
 @app.get("/training/days")
 def list_training_days() -> dict:
-    """Light list of all training day"""
+    """Return the whole precomputed training file (metadata and all days)."""
     return training_data
 
 
-@app.get("/training/days/{day_date}")  # Date format : YYYY-MM-DD
+@app.get("/training/days/{day_date}")  # Date format: YYYY-MM-DD
 def get_training_day(day_date: str) -> dict:
+    """Return the training detail of one day, or 404 if there is no data for this date."""
     if day_date not in training_days:
         raise HTTPException(status_code=404, detail=f"No training data for {day_date}")
     return training_days[day_date]
 
 
-handler = Mangum(app, lifespan="off") # "lifespan" argument in case that startup/shutdown events are used (not this case here because the data is loaded at the import)
+# Lambda entry point. lifespan="off": startup/shutdown events are not used,
+# the data is loaded at import time.
+handler = Mangum(app, lifespan="off")

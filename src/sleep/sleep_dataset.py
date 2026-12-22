@@ -9,11 +9,11 @@ from pathlib import Path
 
 import numpy as np
 
+from src.database import DB_PATH
 from src.sleep.sleep_features import build_sleep_dataset, cause_metrics, effect_metrics
 
 TRAIN_VAL_SPLIT_RATIO = 0.85
 ARRAYS_PATH = Path("data")
-DB_PATH = "data/garmin_data.db"
 
 
 def split_chronologically(dataset, ratio):

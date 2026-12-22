@@ -21,8 +21,8 @@ from torch.utils.data import DataLoader
 from src.anomaly.anomaly_features import build_dataset, build_tabular_features
 from src.anomaly.model_autoencoder import Autoencoder, GarminDataset
 from src.anomaly.precompute_scores import OUTPUT_PATH, RUN_ID_AE, RUN_ID_IF, score_day
+from src.database import DB_PATH
 
-DB_PATH = "data/garmin_data.db"
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 
 S3_BUCKET = "garmin-anomaly-mathisdurand-2026"

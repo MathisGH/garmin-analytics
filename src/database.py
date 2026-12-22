@@ -10,10 +10,11 @@ connection; metric name constants avoid typos across files.
 """
 
 import json
-import os
 import sqlite3
+from pathlib import Path
+from typing import Any
 
-DB_PATH = os.path.join("data", "garmin_data.db")
+DB_PATH = Path("data") / "garmin_data.db"
 
 # Constants for metric names
 METRIC_HEART_RATE = "heart_rate"
@@ -91,9 +92,9 @@ _UPSERT_ACTIVITY_SQL = (
 )
 
 
-def create_schema(db_path):
-    """Create the database tables if they do not already exist"""
-    os.makedirs(os.path.dirname(db_path), exist_ok=True) # Create the directory if it does not already exist
+def create_schema(db_path: Path) -> None:
+    """Create the three tables and the activities index if they do not already exist"""
+    db_path.parent.mkdir(parents=True, exist_ok=True)  # Create the directory if it does not already exist
 
     connection = sqlite3.connect(db_path)
     cursor = connection.cursor()
@@ -156,10 +157,10 @@ def create_schema(db_path):
 
     connection.commit()
     connection.close()
-    print(f"Schema created successfully in '{db_path}'")
+    print(f"Schema ready in '{db_path}'")
 
 
-def ensure_daily_row(db_path, day_date):
+def ensure_daily_row(db_path: Path, day_date: str) -> None:
     """Make sure a daily_summary row exists for this date, so timeseries
     inserts never violate the foreign key, even if some endpoint fails
     """
@@ -172,7 +173,7 @@ def ensure_daily_row(db_path, day_date):
     connection.close()
 
 
-def update_daily_summary(db_path, day_date, fields):
+def update_daily_summary(db_path: Path, day_date: str, fields: dict[str, Any]) -> None:
     """Update only the given columns (a dict of column_name: value) for one date"""
     if not fields:
         return
@@ -187,8 +188,12 @@ def update_daily_summary(db_path, day_date, fields):
     connection.close()
 
 
-def insert_timeseries(db_path, day_date, metric, points, time_key, value_key):
-    """Insert a list of raw Garmin points (list of dicts) as timeseries rows"""
+def insert_timeseries(db_path: Path, day_date: str, metric: str, points: list[dict[str, Any]], time_key: str, value_key: str) -> int:
+    """Insert raw Garmin points as timeseries rows; rows already stored are ignored.
+
+    Each point is a dict with the timestamp under time_key and the value under
+    value_key. Return the number of points given (not the number actually inserted).
+    """
     rows = [(day_date, metric, point[time_key], point[value_key]) for point in points]
     if not rows:
         return 0
@@ -204,8 +209,8 @@ def insert_timeseries(db_path, day_date, metric, points, time_key, value_key):
     return len(rows)
 
 
-def is_day_already_extracted(db_path, day_date):
-    """Check if day_date has already been extracted to avoid duplication"""
+def is_day_already_extracted(db_path: Path, day_date: str) -> bool:
+    """Return True if the day has a daily_summary row flagged as extracted."""
     connection = sqlite3.connect(db_path)
     cursor = connection.cursor()
     cursor.execute("SELECT extracted FROM daily_summary WHERE date = ?", (day_date,))
@@ -214,14 +219,14 @@ def is_day_already_extracted(db_path, day_date):
     return result is not None and result[0] == 1
 
 
-def upsert_activities(db_path, records):
+def upsert_activities(db_path: Path, records: list[tuple[dict[str, Any], dict[str, Any]]]) -> int:
     """Insert or update activities. `records` is a list of (fields, raw_activity) pairs:
     - fields: dict {column_name: value}, keys must be in ACTIVITY_FIELDS (missing keys become NULL)
     - raw_activity: the untouched dict returned by Garmin, stored as JSON in raw_json
     The whole row is overwritten when the activity already exists, because Garmin may
     recompute fields (training load, VO2max) or the user may rename the activity.
     All rows are written in one transaction: either everything is saved or nothing is.
-    Returns the number of rows written.
+    Return the number of rows written.
     """
     rows = []
     for fields, raw_activity in records:
@@ -241,8 +246,8 @@ def upsert_activities(db_path, records):
     return len(rows)
 
 
-def get_last_activity_date(db_path):
-    """Return the most recent start_date ('YYYY-MM-DD') in the activities table, or None if empty"""
+def get_last_activity_date(db_path: Path) -> str | None:
+    """Return the most recent start_date ('YYYY-MM-DD') in the activities table, or None if empty."""
     connection = sqlite3.connect(db_path)
     cursor = connection.cursor()
     cursor.execute("SELECT MAX(start_date) FROM activities")
@@ -251,7 +256,7 @@ def get_last_activity_date(db_path):
     return result[0]
 
 
-def count_activities(db_path):
+def count_activities(db_path: Path) -> int:
     """Return the number of rows in the activities table"""
     connection = sqlite3.connect(db_path)
     cursor = connection.cursor()

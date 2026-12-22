@@ -21,7 +21,7 @@ from garminconnect import (
 TOKEN_STORE = os.path.expanduser("~/.garminconnect")
 
 
-def get_authenticated_client():
+def get_authenticated_client() -> Garmin:
     """Return a logged-in Garmin client, reusing cached tokens when possible"""
     load_dotenv()
     email = os.getenv("GARMIN_EMAIL")
@@ -40,5 +40,4 @@ def get_authenticated_client():
         client = Garmin(email=email, password=password)
         client.login(TOKEN_STORE)
         print(f"New tokens saved to '{TOKEN_STORE}'")
-    
     return client

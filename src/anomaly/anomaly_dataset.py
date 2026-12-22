@@ -16,10 +16,10 @@ from pathlib import Path
 import numpy as np
 
 from src.anomaly.anomaly_features import build_dataset, build_tabular_features
+from src.database import DB_PATH
 
 # TRAIN_VAL_SPLIT_RATIO = 0.85
 ARRAYS_PATH = Path("data")
-DB_PATH = "data/garmin_data.db"
 
 if __name__ == "__main__":
     start_date = date(2026, 3, 1)
