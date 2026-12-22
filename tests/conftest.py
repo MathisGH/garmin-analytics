@@ -12,13 +12,13 @@ comes from, which makes the assertions easy to write.
 
 import sqlite3
 from datetime import date, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
-from pathlib import Path
+
 from src import database
-from pathlib import Path
 
 N_DAYS = 40
 START_DATE = date(2026, 1, 1)

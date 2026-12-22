@@ -10,12 +10,12 @@ How:
 """
 
 import sqlite3
+from pathlib import Path
 
 import pandas as pd
 
 from src.database import create_schema, upsert_activities
 from src.training.daily import build_daily_training
-from pathlib import Path
 
 
 def make_db(tmp_path, activities, sleeps):

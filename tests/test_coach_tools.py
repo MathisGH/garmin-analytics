@@ -7,10 +7,11 @@ How: build a temporary database with two sessions and three daily rows, call the
 """
 
 import sqlite3
+from pathlib import Path
 
 from src.coach.tools import get_recent_training
 from src.database import create_schema, upsert_activities
-from pathlib import Path
+
 
 def make_db(tmp_path, activities, daily_dates):
     """activities: list of (activity_id, 'YYYY-MM-DD', training_load); daily_dates: extracted days"""
