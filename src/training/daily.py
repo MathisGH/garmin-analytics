@@ -10,9 +10,9 @@ value for this feature; 0 means it was a rest day (no activity).
 """
 
 import sqlite3
+from pathlib import Path
 
 import pandas as pd
-from pathlib import Path
 
 
 def build_daily_training(db_path: Path) -> pd.DataFrame:

@@ -21,8 +21,8 @@ import time
 
 import boto3
 
-from src.training.precompute_training import OUTPUT_PATH
 from src.anomaly.update_scores import LAMBDA_FUNCTION_NAME, S3_BUCKET, S3_KEY
+from src.training.precompute_training import OUTPUT_PATH
 
 
 def main(dry_run: bool) -> None:

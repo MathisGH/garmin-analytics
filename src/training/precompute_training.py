@@ -9,9 +9,8 @@ How: build_daily_training() -> round -> NaN becomes null -> dates become 'YYYY-M
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from datetime import timezone
 
 from src.database import DB_PATH
 from src.training.daily import build_daily_training
