@@ -6,11 +6,14 @@ Goal: detect citations that do not match what search_literature really returned
 
 How: extract every "(source, p.X-Y)" from the answers, re-run the logged search queries,
 and check that each cited (source, pages) pair is among the results.
+
+Usage: python -m eval.citations (after eval.behavior)
 """
 
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from google import genai
@@ -29,8 +32,12 @@ def extract_citations(answer: str) -> list[tuple[str, str]]:
     return citations
 
 
-def retrieved_pairs(steps: list, client: genai.Client, cache: dict) -> set[tuple[str, str]]:
-    """Return the (source, pages) pairs returned by the logged search_literature queries."""
+def retrieved_pairs(steps: list[list[Any]], client: genai.Client, cache: dict[str, set[tuple[str, str]]]) -> set[tuple[str, str]]:
+    """Return the (source, pages) pairs returned by the logged search_literature queries.
+
+    steps are the [tool name, arguments] pairs of a run, as saved in behavior_runs.json.
+    The queries are searched again, so the index must not have changed since the run.
+    """
     pairs = set()
     for name, arguments in steps:
         if name != "search_literature":
@@ -42,8 +49,12 @@ def retrieved_pairs(steps: list, client: genai.Client, cache: dict) -> set[tuple
     return pairs
 
 
-def check_citations(run: dict, client: genai.Client, cache: dict) -> dict:
-    """Compare the citations of one run with what the search really returned."""
+def check_citations(run: dict[str, Any], client: genai.Client, cache: dict[str, set[tuple[str, str]]]) -> dict[str, Any]:
+    """Compare the citations of one run with what the search returned.
+
+    Return the run id, the number of citations, the invalid ones (not among the results)
+    and whether the agent searched without citing anything.
+    """
     cited = extract_citations(run["answer"])
     retrieved = retrieved_pairs(run["steps"], client, cache)
     invalid = [citation for citation in cited if citation not in retrieved]

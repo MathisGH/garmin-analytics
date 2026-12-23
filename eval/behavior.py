@@ -1,14 +1,21 @@
 """
-behavior.py --
+behavior.py -- evaluate which tools the coach calls.
 
-Goal: 
+Goal: check that, for each test question, the agent calls the tools it must call and none of
+the forbidden ones, and that it does so consistently from one run to the next.
 
-How: 
+How: for each case of eval/behavior_cases.json, ask_coach() runs n_runs times and the tools
+called are compared with the expected ones (compare_tools). Every run, answer included, is
+saved to eval/behavior_runs.json; then the diagnoses of each case and the success rate per
+question type are printed.
+
+Usage: python -m eval.behavior
 """
 
 import json
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 from src.coach.agent import ask_coach
 
@@ -27,8 +34,8 @@ def compare_tools(required: list[str], forbidden: list[str], called: list[str]) 
     return "ok"
 
 
-def run_behavior_eval(cases: list[dict], n_runs: int = 3) -> list[dict]:
-    """Run the agent n_runs times on each case and record which tools it called."""
+def run_behavior_eval(cases: list[dict[str, Any]], n_runs: int = 3) -> list[dict[str, Any]]:
+    """Run the agent n_runs times on each case; return one record per run (tools called, diagnosis, answer)."""
     runs = []
     for case in cases:
         for _ in range(n_runs):

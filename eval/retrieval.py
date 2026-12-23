@@ -1,24 +1,32 @@
 """
-retrieval.py -- 
+retrieval.py -- measure how well the search finds the right pages.
 
-Goal: 
+Goal: compare the embedding search with the BM25 baseline on the hand-written questions
+of eval/questions.json.
 
-How: 
+How: for each question, search the top 20 chunks and find the rank of the first chunk that
+overlaps an expected page of an expected source (is_hit); then compute hit rate@k and MRR
+for each method.
+
+Usage: python -m eval.retrieval
 """
 
 import json
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from google import genai
 
 from eval.bm25 import bm25_search
+from eval.check_questions import QUESTIONS_PATH
 from src.coach.rag.search import search
 
 
-def is_hit(result: dict, answers: list[dict]) -> bool:
-    """"""
+def is_hit(result: dict[str, Any], answers: list[dict[str, Any]]) -> bool:
+    """Return True if the chunk comes from an expected source and its page range contains an expected page."""
     source, page_start, page_end = result["source"], result["page_start"], result["page_end"]
     interval = set(range(page_start, page_end + 1))
     answer_pages = set()
@@ -38,8 +46,8 @@ def first_hit_rank(results: list[dict], answers: list[dict]) -> int | None:
     return None
 
 
-def hit_rate_at_k(ranks: list[int | None], k) -> float:
-    """"""
+def hit_rate_at_k(ranks: list[int | None], k: int) -> float:
+    """Return the share of questions whose first correct result is within the top k."""
     hits = 0
     for rank in ranks:
         if rank is not None and rank <= k:
@@ -48,16 +56,16 @@ def hit_rate_at_k(ranks: list[int | None], k) -> float:
 
 
 def mrr(ranks: list[int | None]) -> float:
-    """"""
-    total = 0
+    """Return the mean reciprocal rank: the average of 1/rank, counting 0 when no result is correct."""
+    total = 0.0
     for rank in ranks:
         if rank is not None:
-            total += 1/rank
+            total += 1 / rank
     return total / len(ranks)
 
 
-def evaluate(search_fn, questions, k=20) -> list[int | None]:
-    """"""
+def evaluate(search_fn: Callable[..., list[dict[str, Any]]], questions: list[dict[str, Any]], k: int = 20) -> list[int | None]:
+    """Return, for each question, the rank of the first correct result among the top k (None if none)."""
     ranks = []
     for question in questions:
         results = search_fn(question["question"], k=k)
@@ -67,7 +75,7 @@ def evaluate(search_fn, questions, k=20) -> list[int | None]:
     return ranks
 
 
-def show_top(client, question: dict, k: int = 5) -> None:
+def show_top(client: genai.Client, question: dict[str, Any], k: int = 5) -> None:
     """Print the top-k search results for one question, to debug why a rank is not 1."""
     print(f"\n>>> {question['id']}: {question['question']}")
     results = search(client, question["question"], k=k)
@@ -87,8 +95,8 @@ if __name__ == "__main__":
     assert not is_hit({"source": "b", "page_start": 11, "page_end": 11}, answers)
 
     results = [
-    {"source": "b", "page_start": 1, "page_end": 1},
-    {"source": "a", "page_start": 10, "page_end": 11},
+        {"source": "b", "page_start": 1, "page_end": 1},
+        {"source": "a", "page_start": 10, "page_end": 11},
     ]
     assert first_hit_rank(results, answers) == 2
     assert first_hit_rank(results[:1], answers) is None
@@ -100,7 +108,7 @@ if __name__ == "__main__":
 
     load_dotenv()
     client = genai.Client()
-    questions = json.loads(Path("eval/questions.json").read_text(encoding="utf-8"))
+    questions = json.loads(Path(QUESTIONS_PATH).read_text(encoding="utf-8"))
 
     search_functions = {
         "embedding": partial(search, client),  # fixes `client` as the first positional argument

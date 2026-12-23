@@ -9,6 +9,7 @@ in the same format as search(), so that first_hit_rank works unchanged.
 
 import json
 import re
+from typing import Any
 
 import numpy as np
 from rank_bm25 import BM25Okapi
@@ -18,14 +19,13 @@ from src.coach.rag.index import INDEX_DIR
 
 STOP_WORDS = set(ENGLISH_STOP_WORDS)
 
+
 def tokenize(text: str) -> list[str]:
-    """Lowercase the text and split it into words (letters and digits only)."""
-    clean_1 = re.findall(r"\w+", text.lower())
-    clean_2 = [w for w in clean_1 if w not in STOP_WORDS]
-    return clean_2
+    """Lowercase the text, split it into words (letters and digits) and drop the English stop words."""
+    return [word for word in re.findall(r"\w+", text.lower()) if word not in STOP_WORDS]
 
 
-def bm25_search(query: str, k: int = 5) -> list[dict]:
+def bm25_search(query: str, k: int = 5) -> list[dict[str, Any]]:
     """Return the k chunks with the best BM25 score for the query, best first."""
     chunks = json.loads((INDEX_DIR / "chunks.json").read_text(encoding="utf-8"))
 
