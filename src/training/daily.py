@@ -2,6 +2,7 @@
 daily.py -- daily training table.
 
 Goal: give one row per calendar day, combining training totals with the following night's sleep.
+
 How: aggregate the activities table by day, fill rest days with 0, then attach the sleep of night D -> D+1.
 
 Note: for max_aerobic_training_effect and max_anaerobic_training_effect, NaN means the activity had no
@@ -11,14 +12,20 @@ value for this feature; 0 means it was a rest day (no activity).
 import sqlite3
 
 import pandas as pd
+from pathlib import Path
 
 
-def build_daily_training(db_path):
-    """Return one row per calendar day: training totals + next-night sleep."""
+def build_daily_training(db_path: Path) -> pd.DataFrame:
+    """Return one row per calendar day (DatetimeIndex): training totals + next-night sleep.
+
+    Rest days are filled with 0. Columns: n_sessions, total_* (sums over the day's activities),
+    max_*_training_effect, then next_night_sleep_score and next_night_sleep_time_seconds
+    (NaN when the night is unknown).
+    """
     con = sqlite3.connect(db_path)
-    df = pd.read_sql_query("SELECT * FROM activities", con)
+    df = pd.read_sql_query("SELECT activity_id, start_date, duration_s, distance_m, training_load, elevation_gain_m, aerobic_training_effect, anaerobic_training_effect FROM activities", con)
 
-    # For this one I only use the main values for each day (aggregated if more than 1 activity)
+    # Per-day aggregates only; per-session details will come later
     daily = df.groupby("start_date").agg(
         n_sessions=("activity_id", "count"),
         total_duration_s=("duration_s", "sum"),
@@ -42,7 +49,7 @@ def build_daily_training(db_path):
     # Filling days with no activity with 0
     calendar = pd.date_range(first_day, last_day, freq="D")
     daily = daily.reindex(calendar, fill_value=0)
-    assert daily["n_sessions"].sum() == len(df), (daily["n_sessions"].sum(), len(df)) # Making sure no activity is missed
+    assert daily["n_sessions"].sum() == len(df), (daily["n_sessions"].sum(), len(df))  # Making sure no activity is missed
 
     # Night ending D+1 is attached to training day D
     next_night = sleep.copy()
