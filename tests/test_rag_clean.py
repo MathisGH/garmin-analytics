@@ -7,21 +7,25 @@ page number, and that real text is never removed.
 How: synthetic pages that copy the header styles seen in the corpus PDFs (Oliveira, Haugen, Stoggl).
 """
 
+from collections.abc import Callable
+
 from src.coach.rag.clean import (
     join_lines,
     page_at,
     remove_line_end_hyphens,
     remove_running_headers,
 )
+from src.coach.rag.extract import Page
 
 
-def body(number, n_lines=3):
+def body(number: int, n_lines: int = 3) -> list[str]:
     """Body lines that all differ (made of letters, since digits are ignored when comparing lines)"""
     page_letters = chr(96 + number) * 6
     return [f"{page_letters} {chr(96 + k) * 4} sentence." for k in range(1, n_lines + 1)]
 
 
-def make_pages(n_pages, build_lines):
+def make_pages(n_pages: int, build_lines: Callable[[int], list[str]]) -> list[Page]:
+    """Build n_pages pages whose lines come from build_lines(page_number)."""
     return [{"page": number, "text": "\n".join(build_lines(number))} for number in range(1, n_pages + 1)]
 
 

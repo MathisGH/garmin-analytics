@@ -36,6 +36,7 @@ TRAINING_PAYLOAD = {
     },
 }
 
+
 class FakeS3:
     """Mimics boto3's S3 client: get_object returns {'Body': <readable>}"""
 
@@ -52,6 +53,8 @@ class FakeS3:
             payload = FAKE_SLEEP
         elif Key == "training_precomputed.json":
             payload = TRAINING_PAYLOAD
+        else:
+            raise KeyError(Key)
         # json.dumps: dict -> JSON text; .encode(): text -> bytes (S3 returns bytes);
         # io.BytesIO: an in-memory "file" exposing .read(), like the real response Body
         return {"Body": io.BytesIO(json.dumps(payload).encode())}

@@ -13,9 +13,9 @@ from src.coach.tools import get_recent_training
 from src.database import create_schema, upsert_activities
 
 
-def make_db(tmp_path, activities, daily_dates):
+def make_db(tmp_path: Path, activities: list[tuple[int, str, float]], daily_dates: list[str]) -> Path:
     """activities: list of (activity_id, 'YYYY-MM-DD', training_load); daily_dates: extracted days"""
-    db_path = Path(tmp_path) / "data" / "test.db"
+    db_path = tmp_path / "data" / "test.db"
     create_schema(db_path)
     records = [
         ({"activity_id": activity_id, "activity_type": "running",

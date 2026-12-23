@@ -1,3 +1,11 @@
+"""
+test_rag_chunk.py -- tests for src/coach/rag/chunk.py
+
+Goal: check the page range of the chunks, the size limit and the chunk ids.
+
+How: clean_document is replaced by a fake two-page text, so no PDF is needed.
+"""
+
 from pathlib import Path
 
 from src.coach.rag import chunk

@@ -16,14 +16,15 @@ from src.sleep.sleep_features import CAUSE_METRICS, build_sleep_dataset
 
 EXPECTED_ROWS = 39  # N_DAYS (40, see conftest.py) minus the first day
 
-def test_first_day_is_dropped(sleep_db_path):
-    result = build_sleep_dataset(sleep_db_path)
-    assert len(result) == EXPECTED_ROWS
-
 
 def get_row(dataset, day):
     """One-row DataFrame for the given date (kept as a DataFrame on purpose)"""
     return dataset[dataset["date"] == pd.Timestamp(day)]
+
+
+def test_first_day_is_dropped(sleep_db_path):
+    result = build_sleep_dataset(sleep_db_path)
+    assert len(result) == EXPECTED_ROWS
 
 
 def test_causes_come_from_previous_day(sleep_db_path):

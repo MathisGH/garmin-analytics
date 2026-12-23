@@ -4,7 +4,7 @@ test_database.py -- tests for src/database.py
 Goal: check that the SQLite helpers create the schema, ignore duplicates
 and update rows correctly.
 
-How: each test works on a temporary database (pytest's tmp_path fixture),
+How: each test works on a temporary database (db_path fixture, see conftest.py),
 never on data/garmin_data.db. tmp_path is a fresh folder deleted after the run.
 """
 
@@ -13,14 +13,14 @@ import sqlite3
 from src import database
 
 
-def test_create_schema_creates_both_tables(db_path):
+def test_create_schema_creates_the_tables(db_path):
     connection = sqlite3.connect(db_path)
     rows = connection.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'"
     ).fetchall()
     connection.close()
     table_names = {row[0] for row in rows}
-    assert {"daily_summary", "timeseries_data"} <= table_names
+    assert {"daily_summary", "timeseries_data", "activities"} <= table_names
 
 
 def test_insert_timeseries_ignores_duplicates(db_path):
