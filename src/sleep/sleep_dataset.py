@@ -41,11 +41,11 @@ if __name__ == "__main__":
 
     train, val = split_chronologically(dataset=dataset, ratio=TRAIN_VAL_SPLIT_RATIO)
 
-    causes_train = train[cause_metrics].values
-    causes_val = val[cause_metrics].values
+    causes_train = train[CAUSE_METRICS].values
+    causes_val = val[CAUSE_METRICS].values
 
-    effects_train = train[effect_metrics].values
-    effects_val = val[effect_metrics].values
+    effects_train = train[EFFECT_METRICS].values
+    effects_val = val[EFFECT_METRICS].values
 
     dates_train = train["date"].astype(str).values
     dates_val = val["date"].astype(str).values
@@ -60,7 +60,7 @@ if __name__ == "__main__":
         effects_train=effects_train, effects_val=effects_val,
         dates_train=dates_train, dates_val=dates_val,
         mean=mean, std=std,
-        cause_metrics=np.array(cause_metrics), effect_metrics=np.array(effect_metrics),
+        cause_metrics=np.array(CAUSE_METRICS), effect_metrics=np.array(EFFECT_METRICS),
     )
 
     print(f"Train: {len(train)} days, Val: {len(val)} days")
