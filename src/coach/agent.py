@@ -3,12 +3,15 @@ agent.py -- conversation between the user, the LLM and the coach tools.
 
 Goal: let the model request a tool, run it locally and return the result to the model.
 
-How: describe each function of tools.py to the model, then handle its tool calls.
+How: ask_coach() sends the question with the system prompt and the tool descriptions, runs
+each tool the model requests (run_tool), sends the results back, and repeats until the
+model answers (at most MAX_TOOL_ROUNDS rounds).
 """
 
 import json
 from datetime import date
 from functools import partial
+from typing import Any
 
 from dotenv import load_dotenv
 from google import genai
@@ -78,6 +81,7 @@ For general questions that need no tool, answer in at most 4 short sentences.
 For questions about research, answer in at most 5 short sentences, with a citation for each claim.
 """
 
+# The descriptions below are what the model reads to decide when to call each tool.
 RECENT_TRAINING_TOOL = {
     "type": "function",
     "name": "get_recent_training",
@@ -130,33 +134,35 @@ SEARCH_LITERATURE_TOOL = {
 load_dotenv()
 client = genai.Client()
 
-get_recent_training_tool = partial(get_recent_training, db_path=DB_PATH)
-search_literature_tool = partial(search_literature, client=client)
-
-TOOLS = {"get_recent_training": get_recent_training_tool,
-         "search_literature": search_literature_tool,}  # name the model uses -> Python function
+TOOLS = {
+    "get_recent_training": partial(get_recent_training, db_path=DB_PATH),
+    "search_literature": partial(search_literature, client=client),}  # name the model uses -> Python function
 MAX_TOOL_ROUNDS = 5  # safety net against an endless loop (and an endless bill)
 
 
-def run_tool(step):
-    """Run the tool requested by the model and return its result (a JSON-friendly object)"""
+def run_tool(step: Any) -> dict[str, Any] | list[dict[str, Any]]:
+    """Run the tool requested by the model and return its result (a JSON-friendly object)."""
     function = TOOLS.get(step.name)  # None if the model asks for an unknown tool
     if function is None:
         return {"error": f"Unknown tool: {step.name}"}
     return function(**(step.arguments or {}))
 
 
-def ask_coach(question):
-    """Answer one question, letting the model call tools as needed"""
+def ask_coach(question: str) -> tuple[str, list[tuple[str, dict[str, Any] | None]]]:
+    """Answer one question, letting the model call tools as needed.
+
+    Return the answer and the list of (tool name, arguments) calls made. If the model
+    still asks for tools after MAX_TOOL_ROUNDS rounds, return an apology message instead.
+    """
     history = [{"type": "user_input", "content": [{"type": "text", "text": question}]}]
-    steps = []
+    tool_calls = []
     for _ in range(MAX_TOOL_ROUNDS):
         interaction = client.interactions.create(
             model=MODEL_NAME,
             input=history,
             tools=[RECENT_TRAINING_TOOL, SEARCH_LITERATURE_TOOL],
             store=False,
-            system_instruction=SYSTEM_PROMPT
+            system_instruction=SYSTEM_PROMPT,
         )
         history.extend(step.model_dump(exclude_none=True) for step in interaction.steps)
 
@@ -170,11 +176,11 @@ def ask_coach(question):
                     "call_id": step.id,  # which request this answers
                     "result": [{"type": "text", "text": json.dumps(run_tool(step=step))}],
                 })
-                steps.append([step.name, step.arguments])
+                tool_calls.append((step.name, step.arguments))
         if call_count == 0:
-            return interaction.output_text, steps
+            return interaction.output_text, tool_calls
 
-    return "Sorry, I could not finish: too many tool calls.", steps
+    return "Sorry, I could not finish: too many tool calls.", tool_calls
 
 
 if __name__ == "__main__":
@@ -186,7 +192,7 @@ if __name__ == "__main__":
         "Based on my recent sessions and on research about training load progression, what should I do next week?",
     ]
     for question in QUESTIONS:
-        answer, steps = ask_coach(question)
+        answer, tool_calls = ask_coach(question)
         print(f"\n>>> {question}")
         print(answer)
-        print(steps)
+        print(tool_calls)

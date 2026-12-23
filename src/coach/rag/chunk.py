@@ -1,9 +1,12 @@
 """
-chunk.py -- 
+chunk.py -- split the cleaned text of each PDF into chunks.
 
-Goal: 
+Goal: produce passages short enough to be embedded and retrieved, each one keeping its
+source and page range so the coach can cite it.
 
-How: 
+How: clean_document() gives one text flow per PDF. find_cut() ends each chunk on a sentence
+boundary near TARGET_SIZE (between MIN_SIZE and MAX_SIZE), otherwise on a space; the next
+chunk starts OVERLAP characters earlier. Page numbers are read from the page breaks.
 """
 
 import re
@@ -16,19 +19,17 @@ TARGET_SIZE = 1000   # chunk length in characters
 MIN_SIZE = 600       # never cut before this (avoids tiny chunks)
 MAX_SIZE = 1200      # never exceed this
 OVERLAP = 150        # characters shared with the previous chunk
+SENTENCE_END = re.compile(r"[.!?]\s+(?=[A-Z])")
+ABBREVIATIONS = ("et al.", "Fig.", "Figs.", "e.g.", "i.e.", "vs.", "approx.", "No.")
 
-
-@dataclass(frozen=True) # Frozen=True -> the chunk should not be modified after being created
+@dataclass(frozen=True)
 class Chunk:
-    chunk_id: str      # e.g. "article_id-0007"
-    source: str        # PDF file stem
+    """One passage of a PDF with the pages it covers (frozen: never modified after creation)."""
+    chunk_id: str  # e.g. "source-0007"
+    source: str  # PDF file stem
     page_start: int
     page_end: int
     text: str
-
-
-SENTENCE_END = re.compile(r"[.!?]\s+(?=[A-Z])")
-ABBREVIATIONS = ("et al.", "Fig.", "Figs.", "e.g.", "i.e.", "vs.", "approx.", "No.")
 
 
 def _is_abbreviation(text: str, end: int) -> bool:

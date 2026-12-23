@@ -1,27 +1,37 @@
 """
 extract.py -- read the corpus PDFs.
 
-Goal: turn each PDF into a list of pages, keeping the page number for later citations.
+Goal: turn each PDF into a list of pages (page numbers are kept for citations), without
+the reference list.
 
-How: pypdf reads each page; no cleaning here, it is done in a separate step.
+How: pypdf reads each page; remove_references() drops everything from the last 'References'
+heading on. The rest of the cleaning is done in clean.py.
 """
 
 from pathlib import Path
+from typing import TypedDict
 
 from pypdf import PdfReader
 
+
+class Page(TypedDict):
+    """One PDF page: its number (starting at 1) and its extracted text."""
+    page: int
+    text: str
+
 CORPUS_PATH = Path("data/corpus")
 
-def extract_pages(pdf_path):
+
+def extract_pages(pdf_path: Path) -> list[Page]:
     """Return a list of dicts {"page": int, "text": str}, one per PDF page (page numbers start at 1)"""
     reader = PdfReader(pdf_path)
     extracted = []
     for page_number, page_content in enumerate(reader.pages, start=1):
-        extracted.append({"page" : page_number, "text" : page_content.extract_text()})
+        extracted.append({"page": page_number, "text": page_content.extract_text()})
     return extracted
 
 
-def find_references_start(pages):
+def find_references_start(pages: list[Page]) -> tuple[int, int] | None:
     """Return (page_number, line_index) of the last line that is only the word 'references', or None"""
     last_match = None
     for page in pages:
@@ -32,7 +42,7 @@ def find_references_start(pages):
     return last_match
 
 
-def remove_references(pages):
+def remove_references(pages: list[Page]) -> list[Page]:
     """Return the pages without the reference list: later pages are dropped, the heading page is cut at the heading line"""
     match = find_references_start(pages)
     if match is None:
@@ -48,11 +58,10 @@ def remove_references(pages):
             edited_page = {**page, "text": edited_text}
             cleaned.append(edited_page)
             return cleaned
-    return cleaned
-
 
 
 if __name__ == "__main__":
+    # Manual check: size before/after removing the references, and the end of the text.
     for pdf_path in sorted(CORPUS_PATH.glob("*.pdf")):
         pages = extract_pages(pdf_path)
         print(sum(len(page["text"]) for page in pages))

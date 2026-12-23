@@ -7,6 +7,7 @@ How: embed the question, then ask the FAISS index for its nearest vectors.
 """
 
 import json
+from typing import Any
 
 import faiss
 import numpy as np
@@ -16,8 +17,12 @@ from google import genai
 from src.coach.rag.index import INDEX_DIR, embed_texts
 
 
-def search(client: genai.Client, query: str, k: int = 5) -> list[dict]:
-    """Return the k chunks closest to the query, best first, each with its score."""
+def search(client: genai.Client, query: str, k: int = 5) -> list[dict[str, Any]]:
+    """Return the k chunks closest to the query, best first.
+
+    Each result holds the chunk fields (chunk_id, source, page_start, page_end, text)
+    plus its cosine similarity under "score".
+    """
     index = faiss.read_index(str(INDEX_DIR / "chunks.faiss"))
     chunks = json.loads((INDEX_DIR / "chunks.json").read_text(encoding="utf-8"))
 
@@ -28,10 +33,10 @@ def search(client: genai.Client, query: str, k: int = 5) -> list[dict]:
     scores, ids = index.search(query_vector, k)  # both have shape (1, k)
 
     results = []
-    for score, chunk_id in zip(scores[0], ids[0]):
-        if chunk_id == -1:  # FAISS pads with -1 when the index has fewer than k vectors
+    for score, row in zip(scores[0], ids[0]):
+        if row == -1:  # FAISS pads with -1 when the index has fewer than k vectors
             continue
-        results.append({"score": float(score), **chunks[chunk_id]}) # float() to convert float32 (numpy) into float (python), for JSON
+        results.append({"score": float(score), **chunks[row]}) # float() to convert float32 (numpy) into float (python), for JSON
     return results
 
 

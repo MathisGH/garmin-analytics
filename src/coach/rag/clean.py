@@ -9,8 +9,9 @@ How: small functions, one per problem, applied one after the other.
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from pathlib import Path
 
-from src.coach.rag.extract import CORPUS_PATH, extract_pages, remove_references
+from src.coach.rag.extract import CORPUS_PATH, Page, extract_pages, remove_references
 
 # Characters replaced after NFKC. None means "delete the character".
 CHARACTER_REPLACEMENTS = str.maketrans({
@@ -38,7 +39,7 @@ SPLIT_WORD = re.compile(r"(?P<left>\w*[a-z])-[ \t]*\n(?P<page_break>\f?)(?P<righ
 PAGE_BREAK = "\f"  # form feed: marks where a page starts. No cleaning step treats it as text, so it survives them all
 
 
-def normalize_characters(text):
+def normalize_characters(text: str) -> str:
     """Replace ligatures, typographic variants and special characters, and collapse repeated spaces"""
     cleaned_text = unicodedata.normalize("NFKC", text)
     cleaned_text = cleaned_text.translate(CHARACTER_REPLACEMENTS)
@@ -46,28 +47,28 @@ def normalize_characters(text):
     return cleaned_text
 
 
-def top_non_ascii(text, top=15):
+def top_non_ascii(text: str, top: int = 15) -> list[tuple[str, str, int]]:
     """Return the most frequent non-ASCII characters as (character, unicode name, count)"""
-    counts = Counter(character for character in text if ord(character) > 127) # >127 for Unicode code means "special character"
+    counts = Counter(character for character in text if ord(character) > 127)  # >127 for Unicode code means "special character"
     return [
         (character, unicodedata.name(character, "UNKNOWN"), count)
         for character, count in counts.most_common(top)
     ]
 
 
-def line_signature(line):
+def line_signature(line: str) -> str:
     """Return the line without digits and extra spaces, to compare lines across pages"""
     signature = re.sub(r"\d+", "#", line)  # "2086 P. Silva" and "2088 P. Silva" become the same
     return re.sub(r"\s+", " ", signature).strip().casefold()
 
 
-def edge_line_indexes(lines):
+def edge_line_indexes(lines: list[str]) -> set[int]:
     """Return the indexes of the first and last non-empty lines of a page"""
     non_empty = [index for index, line in enumerate(lines) if line.strip()]
     return set(non_empty[:HEADER_SCAN_LINES] + non_empty[-HEADER_SCAN_LINES:])
 
 
-def find_running_headers(pages):
+def find_running_headers(pages: list[Page]) -> set[str]:
     """Return the signatures of the edge lines that repeat across the document (headers and footers)"""
     positions_by_signature = defaultdict(list)
     for position, page in enumerate(pages):
@@ -85,7 +86,7 @@ def find_running_headers(pages):
     return headers
 
 
-def remove_running_headers(pages):
+def remove_running_headers(pages: list[Page]) -> list[Page]:
     """Return the pages without their running header and footer lines"""
     repeated = find_running_headers(pages)
     cleaned = []
@@ -100,7 +101,7 @@ def remove_running_headers(pages):
     return cleaned
 
 
-def hyphen_vocabularies(text):
+def hyphen_vocabularies(text: str) -> tuple[set[str], set[str]]:
     """Return the document's own words, used as evidence to decide what a line-end hyphen means"""
     # split words are replaced by a space first, so that their fragments ('ume', 'ance') are not counted as words
     words = set(re.findall(r"[a-z]+", SPLIT_WORD.sub(" ", text).lower()))
@@ -109,7 +110,7 @@ def hyphen_vocabularies(text):
     return words, compounds
 
 
-def resolve_split_word(left, right, words, compounds):
+def resolve_split_word(left: str, right: str, words: set[str], compounds: set[str]) -> str:
     """Return the word to write for 'left-' + line break + 'right'"""
     joined = left + right
     hyphenated = f"{left}-{right}"
@@ -122,18 +123,18 @@ def resolve_split_word(left, right, words, compounds):
     return joined  # the parts are not words: the line break cut a word
 
 
-def remove_line_end_hyphens(text):
+def remove_line_end_hyphens(text: str) -> str:
     """Repair words split at the end of a line, joining them or keeping the hyphen of compounds"""
     words, compounds = hyphen_vocabularies(text)
 
-    def repair(match):
+    def repair(match: re.Match[str]) -> str:
         word = resolve_split_word(match.group("left"), match.group("right"), words, compounds)
         return match.group("page_break") + word  # if the split crossed a page, the page break is kept
 
     return SPLIT_WORD.sub(repair, text)
 
 
-def join_lines(text):
+def join_lines(text: str) -> str:
     """Turn each page into one flow: line breaks inside sentences carry no information"""
     # a hyphen still at the end of a line is part of the text ('92-\n94', 'COVID-\n19'): no space after it
     text = re.sub(r"(?<=\w)-[ \t]*\n", "-", text)
@@ -142,7 +143,7 @@ def join_lines(text):
     return PAGE_BREAK.join(" ".join(page.split()) for page in pages)
 
 
-def clean_document(pdf_path):
+def clean_document(pdf_path: Path) -> str:
     """Return the cleaned text of a PDF, as one flow"""
     pages = remove_running_headers(remove_references(extract_pages(pdf_path)))
     text = ("\n" + PAGE_BREAK).join(page["text"] for page in pages)
@@ -151,7 +152,7 @@ def clean_document(pdf_path):
     return join_lines(text)
 
 
-def page_at(text, offset):
+def page_at(text: str, offset: int) -> int:
     """Return the page number (starting at 1) of the character at this position of the cleaned text"""
     return text.count(PAGE_BREAK, 0, offset) + 1
 
