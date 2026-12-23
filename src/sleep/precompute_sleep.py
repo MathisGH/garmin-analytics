@@ -43,7 +43,7 @@ def load_data():
     effects_array = np.concatenate([data["effects_train"], data["effects_val"]]).astype(float)
     dates = np.concatenate([data["dates_train"], data["dates_val"]]).astype(str)
     feature_names = [str(name) for name in data["cause_metrics"]]
-    effects = {str(name): effects[:, i] for i, name in enumerate(data["effect_metrics"])}
+    effects = {str(name): effects_array[:, i] for i, name in enumerate(data["effect_metrics"])}
     return X, feature_names, effects, dates
 
 

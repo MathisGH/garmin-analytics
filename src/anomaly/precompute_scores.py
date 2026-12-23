@@ -11,12 +11,13 @@ data/scores_precomputed.json (read by api.py).
 """
 
 import json
+from typing import Any
 
 import mlflow
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
-from typing import Any
+
 from src.anomaly.model_autoencoder import Autoencoder, GarminDataset
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db") # mlflow ui --backend-store-uri sqlite:///mlflow.db

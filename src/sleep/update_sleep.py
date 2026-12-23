@@ -23,8 +23,8 @@ import time
 
 import boto3
 
+from src.anomaly.update_scores import LAMBDA_FUNCTION_NAME, S3_BUCKET, S3_KEY
 from src.sleep.precompute_sleep import OUTPUT_PATH
-from src.anomaly.update_scores import S3_BUCKET, S3_KEY, LAMBDA_FUNCTION_NAME
 
 
 def main(dry_run: bool) -> None:

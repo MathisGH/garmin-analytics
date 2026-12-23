@@ -12,7 +12,7 @@ import sqlite3
 import pandas as pd
 
 from src import database
-from src.sleep.sleep_features import build_sleep_dataset, CAUSE_METRICS
+from src.sleep.sleep_features import CAUSE_METRICS, build_sleep_dataset
 
 EXPECTED_ROWS = 39  # N_DAYS (40, see conftest.py) minus the first day
 

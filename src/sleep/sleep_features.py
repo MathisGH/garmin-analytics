@@ -7,9 +7,10 @@ a few features to capture accumulated fatigue, not just the previous day
 """
 
 import sqlite3
+from pathlib import Path
 
 import pandas as pd
-from pathlib import Path
+
 from src.database import DB_PATH
 
 CAUSE_METRICS = ["steps", "calories", "distance_meters", "avg_stress", "max_stress",

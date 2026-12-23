@@ -12,10 +12,11 @@ date range and stacks the results into one (n_days, 288, 4) array.
 
 import sqlite3
 from datetime import date, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from pathlib import Path
+
 from src.database import DB_PATH
 
 MAX_MISSING_VALUES = 400  # I keep 400 for the moment, the results are OK with that
