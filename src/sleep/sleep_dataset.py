@@ -1,29 +1,36 @@
 """
-sleep_dataset.py -- chronological train/val split + normalization for the sleep dataset
+sleep_dataset.py -- chronological train/val split + normalization for the sleep dataset.
 
-Goal: split build_sleep_dataset() output 85/15 by date, z-score normalize
-causes (fit on train only), save everything to data/sleep_dataset_normalized.npz
+Goal: turn the night-by-night table from build_sleep_dataset() into arrays ready for
+modelling, without leaking validation information into the normalization.
+
+How: first 85 % of the rows (date order) = train, last 15 % = val; z-score of the causes
+with mean/std fit on train only. Saves raw and normalized causes, effects, dates, mean/std
+and the metric names to data/sleep_dataset_normalized.npz.
 """
 
 from pathlib import Path
 
+import pandas as pd
 import numpy as np
 
 from src.database import DB_PATH
-from src.sleep.sleep_features import build_sleep_dataset, cause_metrics, effect_metrics
+from src.sleep.sleep_features import build_sleep_dataset, CAUSE_METRICS, EFFECT_METRICS
 
 TRAIN_VAL_SPLIT_RATIO = 0.85
 ARRAYS_PATH = Path("data")
 
 
-def split_chronologically(dataset, ratio):
+def split_chronologically(dataset: pd.DataFrame, ratio: float) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split a date-sorted DataFrame: the first ratio of the rows for train, the rest for val"""
     cutoff = int(ratio * len(dataset))
     return dataset.iloc[:cutoff], dataset.iloc[cutoff:]
 
 
-def normalize_causes(causes_train, causes_val):
-    """Z-score both sets with the mean/std of the TRAIN set only"""
+def normalize_causes(causes_train: np.ndarray, causes_val: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Z-score both sets with the mean/std of the TRAIN set only.
+    Return (train_norm, val_norm, mean, std).
+    """
     mean = causes_train.mean(axis=0)
     std = causes_train.std(axis=0)
     return (causes_train - mean) / std, (causes_val - mean) / std, mean, std

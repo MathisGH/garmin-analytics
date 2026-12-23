@@ -22,6 +22,8 @@ from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import TimeSeriesSplit, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.base import BaseEstimator
 
 N_SPLITS = 5
 INNER_SPLITS = 3
@@ -34,7 +36,8 @@ OUTPUT_PATH = Path("data/sleep_model_comparison.csv")
 STAGE_TARGETS = tuple(f"{stage}_sleep_ratio" for stage in STAGES)
 
 
-def make_ridge():
+def make_ridge() -> Pipeline:
+    """Standardize the features, then RidgeCV (alpha picked by an inner time-series CV, inside each outer fold)."""
     return make_pipeline(
         StandardScaler(),
         RidgeCV(alphas=RIDGE_ALPHAS, cv=TimeSeriesSplit(n_splits=INNER_SPLITS),
@@ -42,8 +45,8 @@ def make_ridge():
     )
 
 
-def build_models():
-    """name -> (estimator, feature set to use: 'all' or 'base' = without EMA/ACWR)"""
+def build_models() -> dict[str, tuple[BaseEstimator, str]]:
+    """Return {model name: (estimator, feature set)}; 'all' = every feature, 'base' = without EMA/ACWR."""
     return {
         "baseline_median": (DummyRegressor(strategy="median"), "all"),
         "ridge": (make_ridge(), "all"),
@@ -53,7 +56,7 @@ def build_models():
     }
 
 
-def build_targets(effects, effect_metrics):
+def build_targets(effects: np.ndarray, effect_metrics: list[str]) -> dict[str, np.ndarray]:
     """Targets: score, total duration, and stage proportions (isolate structure from duration)."""
     col = {name: effects[:, effect_metrics.index(name)] for name in effect_metrics}
     total = col["sleep_time_seconds"]
@@ -63,10 +66,11 @@ def build_targets(effects, effect_metrics):
     return targets
 
 
-def build_valid_stage_mask(effects, effect_metrics):
+def build_valid_stage_mask(effects: np.ndarray, effect_metrics: list[str]) -> np.ndarray:
     """True for nights where deep, REM and awake are all > 0 (likely correctly measured)."""
     cols = [effect_metrics.index(f"{s}_sleep_seconds") for s in ("deep", "rem", "awake")]
     return (effects[:, cols] > 0).all(axis=1)
+
 
 if __name__ == "__main__":
     data_loaded = np.load("data/sleep_dataset_normalized.npz")

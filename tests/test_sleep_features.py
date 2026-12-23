@@ -12,7 +12,7 @@ import sqlite3
 import pandas as pd
 
 from src import database
-from src.sleep.sleep_features import build_sleep_dataset, cause_metrics
+from src.sleep.sleep_features import build_sleep_dataset, CAUSE_METRICS
 
 EXPECTED_ROWS = 39  # N_DAYS (40, see conftest.py) minus the first day
 
@@ -50,8 +50,8 @@ def test_changing_a_day_does_not_alter_its_own_row(sleep_db_path):
 
     # Row of the 20th: must be untouched (its causes come from the 19th)
     pd.testing.assert_frame_equal(
-        get_row(before, "2026-01-20")[cause_metrics],
-        get_row(after, "2026-01-20")[cause_metrics],
+        get_row(before, "2026-01-20")[CAUSE_METRICS],
+        get_row(after, "2026-01-20")[CAUSE_METRICS],
     )
     # Row of the 21st: its causes come from the 20th, so it must change
     assert get_row(before, "2026-01-21")["steps"].iloc[0] != get_row(after, "2026-01-21")["steps"].iloc[0]

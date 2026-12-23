@@ -27,7 +27,11 @@ PARAM_GRID = {
 ACCUMULATION_MARKERS = ("_ema", "_acwr")
 
 
-def run_experiment(run_name, X_train, X_val, y_train, y_val, feature_names, baselines):
+def run_experiment(run_name: str, X_train: np.ndarray, X_val: np.ndarray, y_train: np.ndarray, y_val: np.ndarray,
+    feature_names: list[str], baselines: dict[str, float]) -> dict[str, float]:
+    """Pick min_samples_leaf / max_features by time-series CV on train, evaluate once on val, log to MLflow.
+    Return the metrics.
+    """
     with mlflow.start_run(run_name=run_name):
         search = GridSearchCV(
             RandomForestRegressor(n_estimators=N_ESTIMATORS, random_state=RANDOM_STATE, n_jobs=-1),

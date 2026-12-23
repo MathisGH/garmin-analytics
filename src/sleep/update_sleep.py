@@ -10,7 +10,7 @@ the file at import time).
 The cross-validated comparison table is not recomputed here: run
 `python -m src.sleep.model_comparison` beforehand if you want it refreshed.
 
-Full refresh workflow: backfill.py -> update_scores.py -> update_sleep.py
+Full refresh workflow: run_pipeline.py
 
 Usage: python -m src.sleep.update_sleep [--dry-run]
        --dry-run rebuilds the JSON locally but uploads nothing.
@@ -23,16 +23,12 @@ import time
 
 import boto3
 
-OUTPUT_PATH = "data/sleep_precomputed.json"
-S3_BUCKET = "garmin-anomaly-mathisdurand-2026"
-S3_KEY = "sleep_precomputed.json"
-LAMBDA_FUNCTION_NAME = "garmin-anomaly-api"
+from src.sleep.precompute_sleep import OUTPUT_PATH
+from src.anomaly.update_scores import S3_BUCKET, S3_KEY, LAMBDA_FUNCTION_NAME
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Refresh the sleep section of the web app.")
-    parser.add_argument("--dry-run", action="store_true", help="rebuild locally, upload nothing")
-    args = parser.parse_args()
 
+def main(dry_run: bool) -> None:
+    """Rebuild the sleep JSON; unless dry_run, upload it to S3 and force a Lambda cold start."""
     # check=True stops the script if a step fails, so nothing is uploaded from a broken build
     for module in ["src.sleep.sleep_dataset", "src.sleep.precompute_sleep"]:
         print(f"--- Running {module}")
@@ -53,3 +49,13 @@ if __name__ == "__main__":
         Environment={"Variables": {"LAST_REFRESH": str(int(time.time()))}},
     )
     print("Lambda cold start triggered")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Refresh the sleep section of the web app.")
+    parser.add_argument("--dry-run", action="store_true", help="rebuild locally, upload nothing")
+    args = parser.parse_args()
+
+    main(args.dry_run)
+
+    

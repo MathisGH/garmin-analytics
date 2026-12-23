@@ -21,8 +21,9 @@ N_SPLITS = 5
 ACCUMULATION_MARKERS = ("_ema", "_acwr")  # features built from several past days
 
 
-def run_experiment(run_name, X_train, X_val, y_train, y_val, feature_names, baselines):
-    """Fit RidgeCV (alpha chosen on train only), evaluate on val, log to MLflow."""
+def run_experiment(run_name: str, X_train: np.ndarray, X_val: np.ndarray, y_train: np.ndarray, y_val: np.ndarray,
+    feature_names: list[str], baselines: dict[str, float]) -> dict[str, float]:
+    """Fit RidgeCV (alpha chosen on train only), evaluate on val, log to MLflow. Return the metrics."""
     cv = TimeSeriesSplit(n_splits=N_SPLITS)
 
     with mlflow.start_run(run_name=run_name):

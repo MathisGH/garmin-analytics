@@ -31,15 +31,16 @@ OUTPUT_PATH = Path("data/sleep_precomputed.json")
 STAGES = ["deep", "light", "rem", "awake"]
 
 
-def round_dict(names, values):
+def round_dict(names: list[str], values: np.ndarray) -> dict[str, float]:
+    """Pair each name with its value, rounded to 4 decimals (keeps the JSON small)."""
     return {name: round(float(value), 4) for name, value in zip(names, values)}
 
 
 def load_data():
     """Return raw features, feature names, effects (dict of arrays) and dates, in chronological order."""
-    data = np.load(DATASET_PATH, allow_pickle=True)
+    data = np.load(DATASET_PATH)
     X = np.concatenate([data["causes_train"], data["causes_val"]]).astype(float)
-    effects = np.concatenate([data["effects_train"], data["effects_val"]]).astype(float)
+    effects_array = np.concatenate([data["effects_train"], data["effects_val"]]).astype(float)
     dates = np.concatenate([data["dates_train"], data["dates_val"]]).astype(str)
     feature_names = [str(name) for name in data["cause_metrics"]]
     effects = {str(name): effects[:, i] for i, name in enumerate(data["effect_metrics"])}
@@ -70,9 +71,9 @@ if __name__ == "__main__":
         & (effects["awake_sleep_seconds"] > 0)
 
     nights = []
-    for i, date in enumerate(dates):
+    for i, night_date in enumerate(dates):
         night = {
-            "date": date,
+            "date": night_date,
             "sleep_score": round(float(effects["sleep_score"][i]), 4),
             "predicted_score": round(float(predictions[i]), 4),
             "sleep_time_seconds": round(float(effects["sleep_time_seconds"][i]), 4),

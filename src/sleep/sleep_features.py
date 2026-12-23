@@ -9,8 +9,10 @@ a few features to capture accumulated fatigue, not just the previous day
 import sqlite3
 
 import pandas as pd
+from pathlib import Path
+from src.database import DB_PATH
 
-cause_metrics = ["steps", "calories", "distance_meters", "avg_stress", "max_stress",
+CAUSE_METRICS = ["steps", "calories", "distance_meters", "avg_stress", "max_stress",
     "resting_hr", "min_hr", "max_hr", "body_battery_charged",
     "body_battery_drained", "body_battery_highest", "body_battery_lowest",
     "avg_respiration",
@@ -20,7 +22,7 @@ cause_metrics = ["steps", "calories", "distance_meters", "avg_stress", "max_stre
     "intensity_minutes_vigorous_ema3", "intensity_minutes_vigorous_ema7",
     "intensity_minutes_vigorous_ema14", "calories_ema3", "calories_ema7",
     "calories_ema14", "training_load_acwr"]
-effect_metrics = ["sleep_score", "sleep_time_seconds", "deep_sleep_seconds",
+EFFECT_METRICS = ["sleep_score", "sleep_time_seconds", "deep_sleep_seconds",
                   "light_sleep_seconds", "rem_sleep_seconds", "awake_sleep_seconds"]
 
 # Maps each EMA cause_metrics name to (source_column, span)
@@ -41,7 +43,12 @@ EMA_SPECS = {
 }
 
 
-def build_sleep_dataset(db_path: str) -> pd.DataFrame:
+def build_sleep_dataset(db_path: Path) -> pd.DataFrame:
+    """Return one row per night: its date, the day-D causes and the night D->D+1 effects.
+
+    EMA / ACWR features are computed first, then all causes are shifted by one day.
+    Rows with any missing value are dropped. Assumes one daily_summary row per calendar day.
+    """
     connection = sqlite3.connect(db_path)
     df = pd.read_sql_query("SELECT * FROM daily_summary ORDER BY date", con=connection)
     connection.close()
@@ -55,14 +62,13 @@ def build_sleep_dataset(db_path: str) -> pd.DataFrame:
     # Acute:Chronic Workload Ratio (ACWR) -> relative training load surge
     df["training_load_acwr"] = df["training_load_ema7"] / df["training_load_ema28"]
 
-    base_cause_metrics = [m for m in cause_metrics if m not in EMA_SPECS]
+    base_cause_metrics = [m for m in CAUSE_METRICS if m not in EMA_SPECS]
     all_cause_metrics = base_cause_metrics + list(EMA_SPECS.keys())
 
     # Shift causes by 1 day so day D's values line up with the night D->D+1
     causes = df[all_cause_metrics].shift(1)
-    causes.columns = [f"{col}" for col in all_cause_metrics]
 
-    effects = df[effect_metrics]
+    effects = df[EFFECT_METRICS]
 
     result = pd.concat([df["date"], causes, effects], axis=1)
     result = result.dropna().reset_index(drop=True)
@@ -71,7 +77,7 @@ def build_sleep_dataset(db_path: str) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    dataset = build_sleep_dataset("data/garmin_data.db")
+    dataset = build_sleep_dataset(DB_PATH)
     print(dataset.shape)
     print(dataset.describe())
     print(dataset.head())
