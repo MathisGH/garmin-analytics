@@ -145,7 +145,12 @@ def run_tool(step: Any) -> dict[str, Any] | list[dict[str, Any]]:
     function = TOOLS.get(step.name)  # None if the model asks for an unknown tool
     if function is None:
         return {"error": f"Unknown tool: {step.name}"}
-    return function(**(step.arguments or {}))
+    try:
+        return function(**(step.arguments or {}))
+    except Exception as error:
+        message = f"{type(error).__name__}: {error}"
+        print(f"Tool {step.name} failed: {message}")
+        return {"error": message}
 
 
 def ask_coach(question: str) -> tuple[str, list[tuple[str, dict[str, Any] | None]]]:
