@@ -10,7 +10,7 @@ model answers (at most MAX_TOOL_ROUNDS rounds).
 
 import json
 from datetime import date
-from functools import partial
+from functools import lru_cache, partial
 from typing import Any
 
 from dotenv import load_dotenv
@@ -131,12 +131,23 @@ SEARCH_LITERATURE_TOOL = {
     },
 }
 
-load_dotenv()
-client = genai.Client()
+# Created on first use, not at import: importing this module must not require an API key.
+# Using lru_cache to memorize the result, so we don't need to create it twice
+@lru_cache(maxsize=1)
+def get_client() -> genai.Client:
+    """Return the Gemini client, created on first use (the API key is read from .env)."""
+    load_dotenv()
+    return genai.Client()
+
+
+def search_literature_tool(query: str) -> list[dict[str, str]]:
+    """Search the research library with the shared Gemini client (created on first use)."""
+    return search_literature(get_client(), query)
+
 
 TOOLS = {
     "get_recent_training": partial(get_recent_training, db_path=DB_PATH),
-    "search_literature": partial(search_literature, client=client),}  # name the model uses -> Python function
+    "search_literature": search_literature_tool,}  # name the model uses -> Python function
 MAX_TOOL_ROUNDS = 5  # safety net against an endless loop (and an endless bill)
 
 
@@ -162,7 +173,7 @@ def ask_coach(question: str) -> tuple[str, list[tuple[str, dict[str, Any] | None
     history = [{"type": "user_input", "content": [{"type": "text", "text": question}]}]
     tool_calls = []
     for _ in range(MAX_TOOL_ROUNDS):
-        interaction = client.interactions.create(
+        interaction = get_client().interactions.create(
             model=MODEL_NAME,
             input=history,
             tools=[RECENT_TRAINING_TOOL, SEARCH_LITERATURE_TOOL],
