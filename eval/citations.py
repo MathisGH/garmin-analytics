@@ -42,7 +42,9 @@ def retrieved_pairs(steps: list[list[Any]], client: genai.Client, cache: dict[st
     for name, arguments in steps:
         if name != "search_literature":
             continue
-        query = arguments["query"]
+        query = (arguments or {}).get("query")
+        if not query:
+            continue
         if query not in cache:  # same query asked several times: search only once
             cache[query] = {(r["source"], r["pages"]) for r in search_literature(client, query)}
         pairs |= cache[query]
