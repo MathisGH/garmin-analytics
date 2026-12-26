@@ -21,9 +21,7 @@ from src.database import DB_PATH
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
-today = date.today().strftime("%A, %B %d, %Y")
-
-SYSTEM_PROMPT = f"""
+SYSTEM_PROMPT_TEMPLATE = """
 # Role
 You are a running coach for an amateur runner. Today is {today}.
 Speak to the athlete directly ("you").
@@ -81,6 +79,11 @@ For general questions that need no tool, answer in at most 4 short sentences.
 For questions about research, answer in at most 5 short sentences, with a citation for each claim.
 """
 
+def build_system_prompt(today: date) -> str:
+    """The date is in the argument so the prompt is never out-of-date"""
+    today_text = today.strftime("%A, %B %d, %Y")
+    return SYSTEM_PROMPT_TEMPLATE.format(today=today_text)  # '.format' replace each {text} by a specific value
+
 # The descriptions below are what the model reads to decide when to call each tool.
 RECENT_TRAINING_TOOL = {
     "type": "function",
@@ -131,8 +134,7 @@ SEARCH_LITERATURE_TOOL = {
     },
 }
 
-# Created on first use, not at import: importing this module must not require an API key.
-# Using lru_cache to memorize the result, so we don't need to create it twice
+# Created on first use, not at import (importing must not require an API key); lru_cache makes it created only once.
 @lru_cache(maxsize=1)
 def get_client() -> genai.Client:
     """Return the Gemini client, created on first use (the API key is read from .env)."""
@@ -147,7 +149,8 @@ def search_literature_tool(query: str) -> list[dict[str, str]]:
 
 TOOLS = {
     "get_recent_training": partial(get_recent_training, db_path=DB_PATH),
-    "search_literature": search_literature_tool,}  # name the model uses -> Python function
+    "search_literature": search_literature_tool,
+}  # name the model uses -> Python function
 MAX_TOOL_ROUNDS = 5  # safety net against an endless loop (and an endless bill)
 
 
@@ -172,13 +175,14 @@ def ask_coach(question: str) -> tuple[str, list[tuple[str, dict[str, Any] | None
     """
     history = [{"type": "user_input", "content": [{"type": "text", "text": question}]}]
     tool_calls = []
+    system_prompt = build_system_prompt(date.today())
     for _ in range(MAX_TOOL_ROUNDS):
         interaction = get_client().interactions.create(
             model=MODEL_NAME,
             input=history,
             tools=[RECENT_TRAINING_TOOL, SEARCH_LITERATURE_TOOL],
             store=False,
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system_prompt,
         )
         history.extend(step.model_dump(exclude_none=True) for step in interaction.steps)
 
