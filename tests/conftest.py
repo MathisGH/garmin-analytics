@@ -73,8 +73,8 @@ def date_value_df():
 
 
 def _make_points(day, n_points, value):
-    """n_points Garmin-like points (one every 5 min from midnight, in ms)"""
-    start_ms = pd.Timestamp(day).value // 10**6  # .value is in nanoseconds
+    """n_points Garmin-like points (one every 5 min starting at local midnight (Europe/Paris, in ms)"""
+    start_ms = pd.Timestamp(day, tz="Europe/Paris").value // 10**6  # .value is in nanoseconds
     return [
         {"timestamp": start_ms + i * FIVE_MINUTES_MS, "value": value}
         for i in range(n_points)

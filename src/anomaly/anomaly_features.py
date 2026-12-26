@@ -19,6 +19,7 @@ import pandas as pd
 
 from src.database import DB_PATH
 
+LOCAL_TIMEZONE = "Europe/Paris"
 MAX_MISSING_VALUES = 400  # I keep 400 for the moment, the results are OK with that
 
 def build_daily_matrix(dates_str: str, connection: sqlite3.Connection) -> pd.DataFrame | None:
@@ -44,12 +45,13 @@ def build_daily_matrix(dates_str: str, connection: sqlite3.Connection) -> pd.Dat
     
     # 2. .reindex() in order to create NaN columns without getting errors
     df = timeseries_pivoted.reindex(columns=expected_metrics)
-    
-    df.index = pd.to_datetime(df.index, unit="ms")
+
+    # utc=true so that it gives an UTC time, then I convert it into Paris time (fixing the hour shift between summer/winter)
+    df.index = pd.to_datetime(df.index, unit="ms", utc=True).tz_convert(LOCAL_TIMEZONE)     
     df_resampled = df.resample("5min").mean()
 
     # 3. In order to have the good shape for the grid (Exactly 288 steps from 00:00 to 23:55)
-    day_start = pd.Timestamp(dates_str)
+    day_start = pd.Timestamp(dates_str, tz=LOCAL_TIMEZONE)
     fixed_grid = pd.date_range(start=day_start, periods=288, freq="5min")
     df_resampled = df_resampled.reindex(fixed_grid)
 
