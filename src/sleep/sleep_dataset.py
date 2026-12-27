@@ -54,8 +54,8 @@ if __name__ == "__main__":
     causes_train_norm, causes_val_norm, mean, std = normalize_causes(causes_train, causes_val)
 
     # Store dates as fixed-width strings so the file loads without pickle
-    dates_train=np.asarray(dates_train, dtype=str),
-    dates_val=np.asarray(dates_val, dtype=str),
+    dates_train=np.asarray(dates_train, dtype=str)
+    dates_val=np.asarray(dates_val, dtype=str)
 
     np.savez(
         file=ARRAYS_PATH / "sleep_dataset_normalized.npz",
