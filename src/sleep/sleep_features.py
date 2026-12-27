@@ -48,13 +48,23 @@ def build_sleep_dataset(db_path: Path) -> pd.DataFrame:
     """Return one row per night: its date, the day-D causes and the night D->D+1 effects.
 
     EMA / ACWR features are computed first, then all causes are shifted by one day.
-    Rows with any missing value are dropped. Assumes one daily_summary row per calendar day.
+    Rows with any missing value are dropped.
+    Raise ValueError if a calendar day is missing in daily_summary.
     """
     connection = sqlite3.connect(db_path)
     df = pd.read_sql_query("SELECT * FROM daily_summary ORDER BY date", con=connection)
     connection.close()
 
     df["date"] = pd.to_datetime(df["date"])
+
+    complete_calendar = pd.date_range(df["date"].min(), df["date"].max())
+    missing = complete_calendar.difference(df["date"])
+
+    if len(missing) > 0:
+        raise ValueError(
+            f"daily_summary is missing {len(missing)} calendar day(s), "
+            f"first ones: {missing[:5].strftime('%Y-%m-%d').tolist()}"
+        )
 
     # EMA features, computed BEFORE the shift
     for ema_col, (source_col, span) in EMA_SPECS.items():
