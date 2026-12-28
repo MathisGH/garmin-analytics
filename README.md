@@ -135,18 +135,16 @@ The system prompt enforces rules the evaluation exposed: cite `(source, pages)` 
 
 - **Tests and CI:** pytest suite (database, sleep and anomaly features, split and normalisation, API with a fake S3, training aggregation, coach tools) and ruff, run on every push by GitHub Actions.
 - **Infrastructure as code:** Terraform in `infra/`. The data bucket is imported and applied; the frontend bucket import and automatic OIDC deployment are not finished.
-- **Scheduling:** `run_pipeline.py` runs daily at 21:00 (extraction, activities, scores, sleep, training, upload, cold start).
-- **Monitoring:** a CloudWatch alarm with SNS notification on failure. Minimal on purpose; no freshness check.
+- **Scheduling:** `run_pipeline.py` runs daily at 11:00 am (extraction, activities, scores, sleep, training, upload, cold start).
+- **Monitoring:** a CloudWatch alarm with SNS notification on failure.
 - **Experiment tracking:** MLflow with a SQLite backend; models reloaded by run id.
 
 ## Decisions and lessons
 
-- **A baseline before a neural network.** With ~100 usable days, I added Isolation Forest before the autoencoder and compared them instead of presenting the deep model as the obvious choice.
 - **Median baseline everywhere.** Sleep models are judged against "predict the median", which is a stronger reference than the mean (MAE 9.34 vs 9.66).
-- **Chronological splits only.** Daily data is autocorrelated; random shuffling would leak.
-- **Stop when the metric cannot be measured.** Model agreement with 30 validation days is noise; documenting that was better than tuning it.
+- **Stop when the metric cannot be measured.** Model agreement with 30 validation days is noise; trying to tune it isn't worth. I will retry with more data.
 - **Evaluate the agent, not just the answers.** Retrieval, tool routing and citations are separate failure modes with separate checks, and the prompt rules were written from observed failures.
-- **Hand-labelled evaluation as a reference.** A small, manually checked set is the calibration point for any automatic judge at scale.
+- **Hand-labelled evaluation as a reference.** A small and manually checked set is the calibration point for any automatic judge at scale.
 
 ## Running it
 
@@ -156,15 +154,14 @@ python backfill.py                                  # extract Garmin data into S
 python -m src.anomaly.update_scores                 # refresh anomaly scores
 python -m src.sleep.update_sleep                    # refresh sleep results
 uvicorn src.api:app --reload                        # local API
-pytest && ruff check                                # tests and lint
-python -m src.coach.agent                           # coach demo questions
 ```
 
-Garmin credentials and the Gemini API key go in a `.env` file (not committed). The paper corpus is not redistributed: see `corpus/corpus_manifest.csv`.
+Garmin credentials and the Gemini API key go in a `.env` file (not committed). The paper corpus is not redistributed: see `corpus_manifest.csv`.
 
 ## Roadmap
 
-- Coach on the web: tools reading the S3 JSON instead of SQLite, per-activity tools, a chat page, a replay or capped live demo.
-- Finish Terraform (frontend bucket, OIDC deployment) and add freshness monitoring.
+- Coach on the web: tools reading the S3 JSON instead of SQLite, per-activity tools, a chat page.
+- Continue Terraform (frontend bucket, OIDC deployment, ...).
 - More papers (5 km to marathon plans, tapering, load progression), generated evaluation questions, an LLM judge calibrated on the hand-labelled set.
-- MCP server exposing the tools; evaluation of anomalies against the daily journal.
+- MCP server exposing the tools; evaluation of anomalies against the daily journal (currently 50 days logged).
+- More training analysis with detailed data from activities.

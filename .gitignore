@@ -23,4 +23,3 @@ logs/
 learning/
 !corpus/corpus_manifest.csv
 eval/behavior_runs*.json
-docs/
