@@ -4,11 +4,13 @@ A personal physiological monitoring app built on my own Garmin watch data: anoma
 
 **Live demo:** http://garmin-anomaly-frontend-mathisdurand-2026.s3-website.eu-west-3.amazonaws.com/index.html (anomaly explorer, sleep, training; the coach runs locally for now)
 
+
+**Home page:**
 ![Home page](docs/screenshots/home.png)
 
 ## Why this project
 
-I wanted one project where the data is mine, messy and small, so that every modelling choice has to be justified. It is also a way to practise the whole chain: extraction, features, models, experiment tracking, API, cloud deployment, tests, CI, scheduling, monitoring, and an evaluated LLM agent.
+I wanted a project that would be linked with my passion for sport and where the data is mine, so that every modelling choice has to be justified, just like if I was trying a new application. It is also a way to practise the whole chain: extraction, features, models, experiment tracking, API, cloud deployment, tests, CI, monitoring, and an evaluated LLM agent.
 
 It is deliberately honest about its limits: a single user, a few hundred days of data, no ground truth for anomalies. Some results are weak, the data might not be 100% precise, but I acknowledge them and tried to find solutions.
 
@@ -20,8 +22,9 @@ It is deliberately honest about its limits: a single user, a few hundred days of
 | **Sleep** | Can daytime activity and stress explain the sleep score? | Ridge regression vs. Random Forest vs. median baseline, temporal cross-validation |
 | **Training** | How does training load relate to the following night? | Daily aggregation of ~700 activities, Spearman correlation, placebo test, OLS |
 | **Coach** | What should I run tomorrow? | LLM agent with tool calling on my data and RAG on running-science papers, with a three-level evaluation |
-| **Pipeline** | Does it stay up to date without me? | Scheduled run every day at 21:00: extraction, scoring, upload, alarm on failure |
+| **Pipeline** | Does it stay up to date without me? | Scheduled run every day at 11:00 am : extraction, scoring, upload, alarm on failure |
 
+**Anomaly page**
 ![Anomaly explorer](docs/screenshots/anomaly.png)
 
 ## Architecture
