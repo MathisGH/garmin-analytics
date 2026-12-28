@@ -5,7 +5,7 @@ Goal: rather than computing scores at every API call, store for each day its ano
 scores (Isolation Forest, autoencoder global and per channel), the z-scores of its 16
 tabular features and its raw series (real units) in one JSON file.
 
-How: loads the v2 dataset (train + val) and the two frozen MLflow models, scores all
+How: loads the dataset (train + val, see config.py to see the current version) and the two frozen MLflow models, scores all
 days in batches, builds one dict per day with score_day() and writes
 data/scores_precomputed.json (read by api.py).
 """
@@ -18,6 +18,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from src.anomaly.config import DATASET_PATH
 from src.anomaly.model_autoencoder import Autoencoder, GarminDataset
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db") # mlflow ui --backend-store-uri sqlite:///mlflow.db
@@ -55,7 +56,7 @@ def score_day(i: int, score_if_full: np.ndarray, scores_ae_global: np.ndarray, s
 
 if __name__ == "__main__":
     # Data
-    data_loaded = np.load("data/dataset_normalized_v2.npz")
+    data_loaded = np.load(DATASET_PATH)
 
     features_train = data_loaded["features_train"]
     features_val = data_loaded["features_val"]
@@ -94,7 +95,7 @@ if __name__ == "__main__":
         for batch in garmin_dataloader:
             output = ae_module(batch)
             loss = loss_fn(batch, output)
-            loss_per_day = loss.mean(dim=(1, 2)) # mean on time+features, keep 1 value/day -> the average reconstruction loss per day
+            loss_per_day = loss.mean(dim=(1, 2))  # mean on time+features, keep 1 value/day -> the average reconstruction loss per day
             loss_per_channel = loss.mean(dim=1)
             scores_ae_global.extend(loss_per_day.tolist())
             scores_ae_channel.extend(loss_per_channel.tolist())
@@ -102,7 +103,7 @@ if __name__ == "__main__":
         scores_ae_channel = np.array(scores_ae_channel)
 
     mean_train_feat = features_train.mean(axis=0)  # shape (16,)
-    std_train_feat = features_train.std(axis=0)    # shape (16,)
+    std_train_feat = features_train.std(axis=0)  # shape (16,)
     z_scores_full = (features_full - mean_train_feat) / std_train_feat  # shape (n_days, 16)
 
     raw_real_full = raw_full * std + mean  # denormalizing (more interpretable), shape (n_days, 288, 4)

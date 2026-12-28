@@ -6,8 +6,8 @@ is reconstructed badly (high error) is an anomaly candidate.
 
 How: GarminDataset wraps the day arrays for PyTorch; Autoencoder is a fully connected
 network (1152 -> 128 -> 16 -> 128 -> 1152). Run as a script, it trains 5 seeds for 40
-epochs on the train split of dataset_normalized_v2.npz and logs parameters, losses and
-weights in MLflow (experiment "autoencoder", tag version=v2).
+epochs on the train split of dataset_normalized_MODEL_VERSION.npz and logs parameters, losses and
+weights in MLflow (experiment "autoencoder", tag version=MODEL_VERSION, see config.py to see the current version).
 """
 
 import mlflow
@@ -15,6 +15,8 @@ import mlflow.pytorch
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
+
+from src.anomaly.config import DATASET_PATH, MODEL_VERSION
 
 N_EPOCHS = 40
 BATCH_SIZE = 16
@@ -58,7 +60,7 @@ class Autoencoder(torch.nn.Module):
 
 
 if __name__ == "__main__":
-    data = np.load("data/dataset_normalized_v2.npz")
+    data = np.load(DATASET_PATH)
     train_array = data["train"]
     eval_array = data["val"]
     dates_val = data["dates_val"]
@@ -82,7 +84,7 @@ if __name__ == "__main__":
         optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
         with mlflow.start_run():
-            mlflow.set_tag("version", "v2")
+            mlflow.set_tag("version", MODEL_VERSION)
             mlflow.log_params({
                 "learning_rate": LEARNING_RATE,
                 "batch_size": BATCH_SIZE,

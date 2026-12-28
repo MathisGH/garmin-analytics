@@ -21,6 +21,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.anomaly.anomaly_features import build_dataset, build_tabular_features
+from src.anomaly.config import DATASET_PATH
 from src.anomaly.model_autoencoder import Autoencoder, GarminDataset
 from src.anomaly.precompute_scores import OUTPUT_PATH, RUN_ID_AE, RUN_ID_IF, score_day
 from src.database import DB_PATH
@@ -30,6 +31,7 @@ mlflow.set_tracking_uri("sqlite:///mlflow.db")
 S3_BUCKET = "garmin-anomaly-mathisdurand-2026"
 S3_KEY = "scores_precomputed.json"
 LAMBDA_FUNCTION_NAME = "garmin-anomaly-api"
+
 
 def republish() -> None:
     """Upload the local score file to S3, then change a Lambda environment variable to force a cold start.
@@ -61,7 +63,7 @@ if __name__ == "__main__":
     features_full = build_tabular_features(raw_full)
 
     # 2. Load FROZEN stats (not recomputed here)
-    data_loaded = np.load("data/dataset_normalized_v2.npz")
+    data_loaded = np.load(DATASET_PATH)
     mean = data_loaded["mean"]
     std = data_loaded["std"]
     mean_feat = data_loaded["features_train"].mean(axis=0)

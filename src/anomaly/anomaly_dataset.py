@@ -6,21 +6,21 @@ chronologically split, per-channel normalized dataset saved to disk.
 
 How: build_dataset() -> split by index: the last 30 days are the validation set,
 everything before is the train set -> per-channel z-score normalization (mean/std
-fit on train only) -> saved to data/dataset_normalized_v2.npz.
+fit on train only) -> saved to data/dataset_normalized_{MODEL_VERSION}.npz.
 (v1 used an 85/15 split and was saved as dataset_normalized_v1.npz.)
 """
 
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 
 from src.anomaly.anomaly_features import build_dataset, build_tabular_features
+from src.anomaly.config import DATASET_PATH
 from src.database import DB_PATH
 
-ARRAYS_PATH = Path("data")
 VAL_DAYS = 30
- 
+
+
 if __name__ == "__main__":
     start_date = date(2026, 3, 1)
     end_date = date.today()
@@ -50,6 +50,6 @@ if __name__ == "__main__":
     dates_val_array = np.array(dates_val)
 
 
-    np.savez(file = ARRAYS_PATH / "dataset_normalized_v2.npz", train = final_train_norm, val = final_val_norm,
+    np.savez(file = DATASET_PATH, train = final_train_norm, val = final_val_norm,
             dates_train = dates_train_array, dates_val = dates_val_array, mean = mean, std = std,
             features_train = final_features_train, features_val = final_features_val)
