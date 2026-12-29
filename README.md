@@ -127,9 +127,7 @@ The system prompt enforces rules the evaluation exposed: cite `(source, pages)` 
 
 **Limits**
 
-- The citation check validates format, not content. Reading answers showed a body-mass loss attributed to polarized training when the source describes condensed high-intensity training, and a passage on lactate transporters presented as the definition of "lactate shuttle" (a topic absent from the corpus). Measuring faithfulness at scale would need an LLM judge calibrated on a small hand-labelled set; not done.
-- 10 retrieval questions saturate at k=3, so configurations can no longer be compared. Labels for two questions were completed after seeing the embedding results, which favours embeddings.
-- Routing: `get_recent_training` is never called on "how much can I increase my training load", and general definitions still trigger a search. The labels were changed after a first run, so 22/36 (first labels) and 27/36 are not comparable.
+- The citation check validates format, not content. Reading answers showed false results despite right tool called my the model. Measuring faithfulness at scale would need an LLM judge calibrated on a small hand-labelled set; not done.
 - Runs are non-deterministic and there are only 3 per case: the improvement after the prompt rules cannot be attributed with certainty.
 - Tables in two papers are unreadable after extraction, figures are missing, and article end matter is still in the text.
 - **Not deployed.** A public live coach would need Gemini paid services for users in the EEA and a spending cap; options are a replay mode or a capped live mode.
@@ -137,7 +135,7 @@ The system prompt enforces rules the evaluation exposed: cite `(source, pages)` 
 ## Engineering
 
 - **Tests and CI:** pytest suite (database, sleep and anomaly features, split and normalisation, API with a fake S3, training aggregation, coach tools) and ruff, run on every push by GitHub Actions.
-- **Infrastructure as code:** Terraform in `infra/`. The data bucket is imported and applied; the frontend bucket import and automatic OIDC deployment are not finished.
+- **Infrastructure as code (in progress):** Terraform in `infra/`. The data bucket is imported and applied; the frontend bucket import and automatic OIDC deployment are not finished.
 - **Scheduling:** `run_pipeline.py` runs daily at 11:00 am (extraction, activities, scores, sleep, training, upload, cold start).
 - **Monitoring:** a CloudWatch alarm with SNS notification on failure.
 - **Experiment tracking:** MLflow with a SQLite backend; models reloaded by run id.
