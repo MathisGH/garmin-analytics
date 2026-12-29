@@ -19,12 +19,12 @@ It is deliberately honest about its limits: a single user, a few hundred days of
 | Section | Question | Approach |
 |---|---|---|
 | **Anomalies** | Which days looked unusual physiologically, and why? | Isolation Forest on daily aggregates vs. an autoencoder on raw intraday signals, tracked in MLflow |
-| **Sleep** | Can daytime activity and stress explain the sleep score? | Ridge regression vs. Random Forest vs. median baseline, temporal cross-validation |
+| **Sleep** | Can daytime activity and stress explain the sleep score? | Ridge regression vs. Random Forest vs. median baseline |
 | **Training** | How does training load relate to the following night? | Daily aggregation of ~700 activities, Spearman correlation, placebo test, OLS |
 | **Coach** | What should I run tomorrow? | LLM agent with tool calling on my data and RAG on running-science papers, with a three-level evaluation |
 | **Pipeline** | Does it stay up to date without me? | Scheduled run every day at 11:00 am : extraction, scoring, upload, alarm on failure |
 
-**Anomaly page**
+**Anomaly page:**
 ![Anomaly explorer](docs/screenshots/anomaly.png)
 
 ## Architecture
@@ -84,13 +84,13 @@ Two models on the same days, to compare a simple method with a deep one on small
 
 ## Sleep
 
-Predict the sleep score of the night following day D from that day's activity and stress features (night D → D+1 alignment checked explicitly).
+Predict the sleep score of the night following day D from that day's activity and stress features.
 
 - ~820 nights; 16 base features (+ EMA and load-ratio variants tested).
 - Models compared with temporal cross-validation (5 folds) against a median baseline.
 - **Result: a small but consistent gain.** The sleep score is predicted 5 to 7 % better than the median baseline on all 5 folds, for all 4 models. The final model is Ridge on the 16 base features (alpha 100, validation MAE 8.89 vs 9.34 for the median baseline, R² ≈ 0.08). Random Forest overfits and does not beat Ridge.
 - Main drivers (stable across Ridge and Random Forest): average stress and body battery drained.
-- **Sleep stages carry little signal** once nights with impossible zero values (REM, awake, deep) are excluded. I kept the minimal version for the sleep section rather than add clustering or SHAP on weak signal.
+- I tried to analyze sleep stages and sleep duration as well but the results were not satisfying at all.
 
 ## Training
 
@@ -123,11 +123,11 @@ The system prompt enforces rules the evaluation exposed: cite `(source, pages)` 
 |---|---|---|
 | Retrieval | 10 hand-written questions, labelled with source and pages | Embeddings: hit@1 7/10, hit@3 10/10, MRR 0.85. BM25 baseline (stop words removed): MRR 0.39 |
 | Tool routing | 12 cases × 3 runs, required/forbidden tools per case | 27/36 correct (research 9/9, own data 9/9, mixed 6/9, general 3/9) |
-| Citations | Every cited `(source, pages)` must come from the logged search results | 86 citations, 2 invalid (after prompt rules; 6 of 74 before) |
+| Citations | Every cited `(source, pages)` must come from the logged search results | 86 citations, 2 invalid |
 
-**Limits, stated plainly.**
+**Limits**
 
-- The citation check validates *format*, not *content*. Reading answers showed a body-mass loss attributed to polarized training when the source describes condensed high-intensity training, and a passage on lactate transporters presented as the definition of "lactate shuttle" (a topic absent from the corpus). Measuring faithfulness at scale would need an LLM judge calibrated on a small hand-labelled set; not done.
+- The citation check validates format, not content. Reading answers showed a body-mass loss attributed to polarized training when the source describes condensed high-intensity training, and a passage on lactate transporters presented as the definition of "lactate shuttle" (a topic absent from the corpus). Measuring faithfulness at scale would need an LLM judge calibrated on a small hand-labelled set; not done.
 - 10 retrieval questions saturate at k=3, so configurations can no longer be compared. Labels for two questions were completed after seeing the embedding results, which favours embeddings.
 - Routing: `get_recent_training` is never called on "how much can I increase my training load", and general definitions still trigger a search. The labels were changed after a first run, so 22/36 (first labels) and 27/36 are not comparable.
 - Runs are non-deterministic and there are only 3 per case: the improvement after the prompt rules cannot be attributed with certainty.
