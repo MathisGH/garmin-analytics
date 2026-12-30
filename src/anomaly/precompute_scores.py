@@ -24,8 +24,8 @@ from src.anomaly.model_autoencoder import Autoencoder, GarminDataset
 mlflow.set_tracking_uri("sqlite:///mlflow.db") # mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 
-RUN_ID_IF = "c6e17ccc7c764efa823e3f54370c606a"
-RUN_ID_AE = "dc688832bf9547c6961ca2d9fc94edbf" # run_id of the seed 0 because it is the most representative of the overall score (around 0.405)
+RUN_ID_IF = "a659dab746f745f1ac7334ba86f703a3"  # v3
+RUN_ID_AE = "223ba50361cf44df8f9aa40937ec6f8e"  # v3, seed 0: closest to the mean validation loss over the 5 seeds (about 0.343)
 OUTPUT_PATH = "data/scores_precomputed.json"
 
 CHANNEL_NAMES = ['body_battery', 'heart_rate', 'respiration', 'stress']   # exact order of each 4 channels in raw_full
